@@ -4,6 +4,12 @@ Render a Remotion composition to MP4 on Apple silicon. **Match** speeds up final
 
 FastMotion builds against [MetalReel](https://github.com/cahitatlas/metalreel/tree/30c376c2e1256a4059354684c1128a7e7d4596a7). The build verifies the archive, uses the native rendering components and patches layout, painting and encoding in the build directory. The upstream CLI stays intact for comparison. This repo has its own history.
 
+## How fast are repeat exports?
+
+Across three 1080 × 1920 reels on an Apple M4 Pro, [Hybrid](Hybrid/README.md) took **25.68 seconds to export again with saved graphics**. The original Remotion exports took 69.30 seconds and Match took 52.93 seconds. The first Hybrid export included saving graphics and took 55.62 seconds. Match was faster overall for a single export.
+
+These are single runs using the same three edits and earlier baseline measurements. Hybrid used prepared copies with separate footage and transparent graphics. Each repeat decoded the footage and encoded a new movie. The repeats matched the first Hybrid exports byte for byte. Against Remotion, all 3,070 frames had matching timestamps, each reel averaged at least 0.995 SSIM and decoded audio matched exactly. Timings exclude the quality checks.
+
 ## How fast are recorded camera edits?
 
 Two talking-head edits took **32.52 seconds with FastCut**, down from **91.65 seconds with the original FFmpeg script**. That’s **2.82× as fast**, or 64.5% less export time.

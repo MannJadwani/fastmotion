@@ -19,10 +19,18 @@ enum VideoColor {
               let avcC = atoms["avcC"] as? Data, avcC.count >= 2, avcC[0] == 1,
               [66, 77, 88, 100].contains(avcC[1]),
               value(kCMFormatDescriptionExtension_FullRangeVideo) as? Bool == false,
-              value(kCMFormatDescriptionExtension_YCbCrMatrix) as? String == kCVImageBufferYCbCrMatrix_ITU_R_709_2 as String,
-              value(kCMFormatDescriptionExtension_TransferFunction) as? String == kCVImageBufferTransferFunction_ITU_R_709_2 as String,
-              value(kCMFormatDescriptionExtension_ColorPrimaries) as? String == kCVImageBufferColorPrimaries_ITU_R_709_2 as String
+              value(kCMFormatDescriptionExtension_YCbCrMatrix) as? String == kCVImageBufferYCbCrMatrix_ITU_R_709_2 as String
         else { return false }
+        // Some clips specify only the YUV matrix. The RGB24 conversion still
+        // uses that matrix. Require the decoded buffer to confirm all three
+        // tags in matches(), and reject any explicit conflicting metadata.
+        let transfer = value(kCMFormatDescriptionExtension_TransferFunction)
+        let primaries = value(kCMFormatDescriptionExtension_ColorPrimaries)
+        if transfer != nil || primaries != nil {
+            guard transfer as? String == kCVImageBufferTransferFunction_ITU_R_709_2 as String,
+                  primaries as? String == kCVImageBufferColorPrimaries_ITU_R_709_2 as String
+            else { return false }
+        }
         let size = CMVideoFormatDescriptionGetDimensions(description)
         return size.width % 16 != 0 && size.width % 2 == 0 && size.height % 2 == 0
     }

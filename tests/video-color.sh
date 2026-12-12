@@ -13,6 +13,10 @@ make_clip() {
 }
 make_clip limited 1080 limited bt709
 make_clip aligned 1088 limited bt709
+# Strip the two optional H.264 tags explicitly, preserving the BT.709 matrix.
+ffmpeg -nostdin -v error -i "$work/limited.mp4" -c copy \
+    -bsf:v h264_metadata=colour_primaries=2:transfer_characteristics=2 \
+    -color_primaries unknown -color_trc unknown "$work/matrix.mp4"
 make_clip full 1080 full bt709
 make_clip hlg 1080 limited arib-std-b67
 make_clip bt601 1080 limited bt709 smpte170m
@@ -22,6 +26,9 @@ if ffmpeg -hide_banner -h encoder=libx264 2>&1 | grep "Supported pixel formats:"
 fi
 ffmpeg -nostdin -v error -threads 1 -i "$work/limited.mp4" -pix_fmt rgb24 -f rawvideo "$work/expected.rgb"
 "$work/check" "$work/limited.mp4" "$work/expected.rgb"
+ffprobe -v error -select_streams v:0 -show_entries stream=color_space,color_transfer,color_primaries \
+    -of csv=p=0 "$work/matrix.mp4" | grep -qx 'bt709,unknown,unknown'
+"$work/check" "$work/matrix.mp4" "$work/expected.rgb"
 for name in aligned full hlg bt601; do "$work/check" "$work/$name.mp4"; done
 FASTMOTION_COLOR=system "$work/check" "$work/limited.mp4"
 FASTMOTION_METAL=off "$work/check" "$work/limited.mp4"
