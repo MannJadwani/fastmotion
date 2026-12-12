@@ -4,6 +4,21 @@ Render a Remotion composition to MP4 on Apple silicon. **Match** speeds up final
 
 FastMotion builds against [MetalReel](https://github.com/cahitatlas/metalreel/tree/30c376c2e1256a4059354684c1128a7e7d4596a7). The build verifies the archive, uses the native rendering components and patches layout, painting and encoding in the build directory. The upstream CLI stays intact for comparison. This repo has its own history.
 
+## How fast are recorded camera edits?
+
+Two talking-head edits took **32.52 seconds with FastCut**, down from **91.65 seconds with the original FFmpeg script**. That’s **2.82× as fast**, or 64.5% less export time.
+
+- The 34.6-second edit used 16 takes from one recording. Export time fell from 32.19 to 11.39 seconds.
+- The 61.9-second edit used 25 takes from two recordings. Export time fell from 59.46 to 21.12 seconds.
+
+**Most of the gain came from x264 settings.** The original script used medium, CRF 16 and four threads. FastCut used fast, CRF 16 and twelve threads. Changing just those settings in the original script took 11.50 seconds on the shorter edit and produced the same MP4 as FastCut, byte for byte. The 0.11-second difference is too small to draw a conclusion from one run.
+
+We timed one full export per edit and configuration on an M4 Pro at 1080 × 1920 and 60 fps. Both workflows used the same cuts and 10 ms audio fades. The times include audio and muxing. We ran [quality checks](tools/compare.py) separately against the archived exports. Both original renders reproduced those files byte for byte.
+
+All **5,792 frames** passed. Frame-weighted mean SSIM was **0.99525** (99.53% on a scale where 1 means identical). The lowest frame scored 0.99341. Our minimums were 0.995 overall, 0.970 per frame and 35 dB PSNR. Every frame timestamp and decoded audio sample matched. Combined file size grew 2.4%.
+
+These timings cover straight cuts. We checked pans, zooms, picture-in-picture and crossfades separately with [synthetic Metal tests](tests/recorded-metal.sh). For your own footage, see [how to run FastCut](#cut-recorded-footage).
+
 ## How fast is it on Instagram reels?
 
 On an Apple M4 Pro, three full reels took **69.43 seconds with Remotion** and **58.14 seconds with FastMotion Match**. Match cut total export time by **16.3%**.
@@ -28,6 +43,40 @@ The tested machine ran macOS 26.6 on an M4 Pro. Install Xcode with Swift 6, Rust
 ./build.sh
 .build/release/fastmotion --help
 ```
+
+## Cut recorded footage
+
+Use FastCut for a list of talking-head takes without graphics. Rust groups nearby takes into at most 16 video decode windows and keeps audio trims on the original clock. FFmpeg performs the cuts, audio fades, encoding and muxing. For a project already using FFmpeg, try `-c:v libx264 -preset fast -crf 16 -threads 12` first. The encoder can account for most of the speedup.
+
+Save an edit like this as `edit.json` next to the recordings. Times are milliseconds. Each clip includes its start and ends just before its end time. A fade applies to each end of each audio clip and defaults to 10 ms.
+
+```json
+{
+  "fps": 60,
+  "fade_ms": 10,
+  "clips": [
+    {"source": "take.mp4", "start_ms": 1200, "end_ms": 4100},
+    {"source": "take.mp4", "start_ms": 8440, "end_ms": 10360}
+  ]
+}
+```
+
+```sh
+cargo build --release --locked --bin fastcut
+target/release/fastcut edit.json out/cut.mp4 fast
+python3 tools/compare.py reference.mp4 out/cut.mp4 --max-pts-ms 0 --output out/cut-check.json
+bash tests/fastcut.sh
+```
+
+Use the first audio and video tracks of local, unrotated, constant-rate, 8-bit limited-range BT.709 4:2:0 recordings starting at zero. Match dimensions, pixel aspect ratio, audio layout, sample rate and whole-number fps across sources. Use up to 256 clips and 16 files. Choose a new MP4 path for each export. The JSON report on stdout includes elapsed seconds, frames, file size and whether the video packets were copied.
+
+- `balanced` defaults to x264 medium, CRF 16, ten threads. `original` uses four threads.
+- `fast` uses the settings above. Check the result against your own reference before delivery.
+- `preview` uses veryfast at CRF 7. Expect large files.
+- `hardware` requests VideoToolbox decode and 30 Mb/s H.264 encode. This experimental option can miss the picture threshold.
+- `smart` can copy video for one frame-aligned H.264 trim starting on a keyframe with no B-frames. Otherwise it uses balanced. It still trims and encodes audio.
+
+For graphics, use the separate Remotion Native path. Metal can reuse unchanged overlays during full-frame pans and zooms. It also supports a moving rectangular inset or a crossfade between two different recordings. The base must fill the canvas and both layers must be adjacent, unclipped and square-edged. Other layouts fall back to the existing painter. Run `bash tests/recorded-metal.sh` after building FastMotion and preparing its Remotion dependencies.
 
 ## Which mode should I use?
 
@@ -82,7 +131,7 @@ When the project has TypeScript installed, the bundler reads the source and writ
 
 The compiler handles a narrow set of arrow components without props. It understands frame arithmetic, selected easing curves, interpolation, springs, opacity, simple transforms, leaf sizes and positions, static sequences and looping silent local video. It never guesses motion from a few frames. Of the 13 bundled examples, only LongForm compiled in this test. Custom components, audio, complex styles and unsupported JavaScript normally stay on React. A failed runtime check sends the remaining work back to the workers. Older bundles without a plan still work. Rebundle to enable the compiler. Set `FASTMOTION_DEBUG=1` when bundling to see why an example was skipped.
 
-For eligible x264 exports, Metal combines repeated layers, up to one video and a final solid rectangle directly into the luma and chroma planes of an NV12 frame. Other frames use Core Image backed by Metal. Native also draws SVG paths, supports selected SVG filters and inline text, and reuses a WebKit surface for supported fallbacks. The direct count measures writes to the encoder. A count of zero can still mean every frame used the GPU. The Metal path also allows twelve frames in flight. Set `FASTMOTION_METAL=off` for the previous drawing and encoding settings while keeping Rust animation. Set `FASTMOTION_NATIVE=off` to run React on every frame. Direct Metal can now work independently of the compiler.
+For eligible x264 exports, Metal combines repeated layers, up to two adjacent videos and a final solid rectangle directly into the luma and chroma planes of an NV12 frame. Other frames use Core Image backed by Metal. Native also draws SVG paths, supports selected SVG filters and inline text, and reuses a WebKit surface for supported fallbacks. The direct count measures writes to the encoder. A count of zero can still mean every frame used the GPU. The Metal path also allows twelve frames in flight. Set `FASTMOTION_METAL=off` for the previous drawing and encoding settings while keeping Rust animation. Set `FASTMOTION_NATIVE=off` to run React on every frame. Direct Metal can now work independently of the compiler.
 
 ## How caching works
 

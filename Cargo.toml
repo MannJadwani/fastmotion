@@ -10,3 +10,7 @@ crate-type = ["staticlib", "rlib"]
 
 [dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[[bin]]
+name = "fastcut"
+path = "rust/fastcut.rs"
