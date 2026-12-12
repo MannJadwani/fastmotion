@@ -1,0 +1,148 @@
+{
+  "reference": {
+    "file": "audio-base.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 640,
+      "height": 360,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "2700/91",
+      "start_time": "0.000000",
+      "duration": "6.000000",
+      "frames": 180
+    },
+    "audio": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "avg_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "6.000000",
+        "nb_read_packets": "282"
+      }
+    ]
+  },
+  "candidate": {
+    "file": "audio-fastmotion.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 640,
+      "height": 360,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "2700/91",
+      "start_time": "0.000000",
+      "duration": "6.000000",
+      "frames": 180
+    },
+    "audio": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "avg_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "6.000000",
+        "nb_read_packets": "282"
+      }
+    ]
+  },
+  "thresholds": {
+    "max_pts_ms": 0.5,
+    "min_ssim": 0.995,
+    "min_frame_ssim": 0.97,
+    "min_psnr": 35.0,
+    "max_audio_rms_db": -60,
+    "max_audio_peak_db": -35
+  },
+  "errors": [],
+  "audio": [
+    {
+      "stream": 0,
+      "reference": {
+        "samples": 288000,
+        "max_gap_samples": 0,
+        "first_pts_samples": 0
+      },
+      "candidate": {
+        "samples": 288000,
+        "max_gap_samples": 0,
+        "first_pts_samples": 0
+      },
+      "difference_rms_dbfs": "-inf",
+      "difference_peak_dbfs": "-inf"
+    }
+  ],
+  "video": {
+    "frames_compared": 180,
+    "max_pts_drift_us": 0,
+    "mean_ssim": 0.99978227,
+    "psnr_db": 53.1096,
+    "worst_ssim": {
+      "frame": 117,
+      "ssim": 0.99908,
+      "psnr_db": 51.64,
+      "reference_pts_us": 3900000,
+      "candidate_pts_us": 3900000
+    },
+    "worst_psnr": {
+      "frame": 95,
+      "ssim": 0.99969,
+      "psnr_db": 50.1,
+      "reference_pts_us": 3166667,
+      "candidate_pts_us": 3166667
+    },
+    "check_frames": [
+      {
+        "frame": 0,
+        "ssim": 0.999926,
+        "psnr_db": 55.8,
+        "reference_pts_us": 0,
+        "candidate_pts_us": 0
+      },
+      {
+        "frame": 29,
+        "ssim": 0.999135,
+        "psnr_db": 51.84,
+        "reference_pts_us": 966667,
+        "candidate_pts_us": 966667
+      },
+      {
+        "frame": 30,
+        "ssim": 0.999948,
+        "psnr_db": 55.84,
+        "reference_pts_us": 1000000,
+        "candidate_pts_us": 1000000
+      },
+      {
+        "frame": 60,
+        "ssim": 0.999968,
+        "psnr_db": 55.94,
+        "reference_pts_us": 2000000,
+        "candidate_pts_us": 2000000
+      },
+      {
+        "frame": 179,
+        "ssim": 0.999635,
+        "psnr_db": 51.72,
+        "reference_pts_us": 5966667,
+        "candidate_pts_us": 5966667
+      }
+    ]
+  },
+  "passed": true
+}

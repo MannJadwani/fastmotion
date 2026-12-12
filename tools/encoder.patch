@@ -1,0 +1,62 @@
+--- Encoder.swift
++++ Encoder.swift
+@@ -11,0 +12 @@
++import CMovie
+@@ -20,3 +21,8 @@
+-	private let writer: AVAssetWriter
+-	private let input: AVAssetWriterInput
+-	private let adaptor: AVAssetWriterInputPixelBufferAdaptor
++	private var writer: AVAssetWriter!
++	private var input: AVAssetWriterInput!
++	private var adaptor: AVAssetWriterInputPixelBufferAdaptor!
++	private var movie: OpaquePointer?
++	private var pool: CVPixelBufferPool?
++	private let encodeQueue = DispatchQueue(label: "software-h264", qos: .userInitiated)
++	private let slots = DispatchSemaphore(value: 4)
++	deinit { if let movie { movie_free(movie) } }
+@@ -45,0 +52,14 @@
++		if codec == "x264" {
++			let attrs: [String: Any] = [
++				kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
++				kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height,
++				kCVPixelBufferMetalCompatibilityKey as String: true, kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any]
++			]
++			guard CVPixelBufferPoolCreate(nil, nil, attrs as CFDictionary, &pool) == kCVReturnSuccess,
++			      let m = movie_open(tmpVideo.path, Int32(width), Int32(height), Int32(fps), Int32(bps)) else {
++				throw RenderError("Cannot start libx264. Check FFmpeg support and even frame dimensions.")
++			}
++			movie = m
++			Session.encoder = self
++			return
++		}
+@@ -67 +87 @@
+-	func cancel() { if writer.status == .writing { writer.cancelWriting() } }
++	func cancel() { if writer?.status == .writing { writer.cancelWriting() } }
+@@ -73 +93,4 @@
+-		var pbO: CVPixelBuffer?; CVPixelBufferPoolCreatePixelBuffer(nil, adaptor.pixelBufferPool!, &pbO); let pb = pbO!
++		var pbO: CVPixelBuffer?
++		guard let available = pool ?? adaptor?.pixelBufferPool,
++		      CVPixelBufferPoolCreatePixelBuffer(nil, available, &pbO) == kCVReturnSuccess,
++		      let pb = pbO else { fail("Could not allocate a video frame") }
+@@ -86,0 +110,9 @@
++		if movie != nil {
++			slots.wait()
++			encodeQueue.async { [self] in
++				defer { slots.signal() }
++				let status = movie_push(movie!, p.pb, Int64(p.i))
++				if status < 0 { fail("H.264 error \(status) at frame \(p.i)") }
++			}
++			return
++		}
+@@ -99,3 +131,8 @@
+-		input.markAsFinished()
+-		await writer.finishWriting()
+-		if writer.status != .completed { throw NSError(domain: "metalreel", code: 2, userInfo: [NSLocalizedDescriptionKey: "write failed: \(writer.error?.localizedDescription ?? "?")"]) }
++		if let movie {
++			let status = encodeQueue.sync { movie_finish(movie) }
++			guard status >= 0 else { throw RenderError("Could not finalize H.264 stream") }
++		} else {
++			input.markAsFinished()
++			await writer.finishWriting()
++			if writer.status != .completed { throw NSError(domain: "metalreel", code: 2, userInfo: [NSLocalizedDescriptionKey: "write failed: \(writer.error?.localizedDescription ?? "?")"]) }
++		}

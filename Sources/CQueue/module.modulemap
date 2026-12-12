@@ -1,0 +1,4 @@
+module CQueue {
+    header "queue.h"
+    export *
+}

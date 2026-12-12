@@ -1,0 +1,42 @@
+{
+  "machine": "Apple M4 Pro, 48 GB, macOS 26.6",
+  "media": "Synthetic moving test pattern, 500-frame loop, no audio",
+  "input": "Prebuilt native LongForm bundle, warm fonts",
+  "timer": "Process launch to exit, wall clock",
+  "trials": [
+    {
+      "engine": "x264",
+      "workers": 4,
+      "composition": "LongForm",
+      "seconds": 13.305953708011657,
+      "frames": 9000,
+      "frames_per_second": 676.3889456928596,
+      "bytes": 225386343,
+      "video_bps": 6007507
+    },
+    {
+      "engine": "baseline",
+      "workers": 1,
+      "composition": "LongForm",
+      "seconds": 38.203817625006195,
+      "frames": 9000,
+      "frames_per_second": 235.57855103226848,
+      "bytes": 222703035,
+      "video_bps": 5935570
+    },
+    {
+      "engine": "x264",
+      "workers": 4,
+      "composition": "LongForm",
+      "seconds": 13.430931916023837,
+      "frames": 9000,
+      "frames_per_second": 670.0949760055374,
+      "bytes": 225386343,
+      "video_bps": 6007507
+    }
+  ],
+  "fastmotion_mean_seconds": 13.368442812017747,
+  "speedup": 2.857761233841113,
+  "percent_time_saved": 65.00757347541239,
+  "fastmotion_sha256_both_runs": "71dadfece18ac127a2045e6f1ab8fe57939cf10c64ea5f01afbfef87210b2a97"
+}
