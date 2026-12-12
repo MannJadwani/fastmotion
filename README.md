@@ -1,8 +1,24 @@
 # FastMotion
 
-Render a Remotion composition to MP4 on Apple silicon. Rust evaluates supported animations between React renders. Other compositions use four JavaScriptCore workers and a Rust queue that hands frames to Swift in order. Metal can write directly to the video buffers that FFmpeg passes to x264.
+Render a Remotion composition to MP4 on Apple silicon. **Match** speeds up final exports in your project's Chromium renderer. **Native** draws previews with Metal and uses Rust to evaluate supported animations between React renders.
 
 FastMotion builds against [MetalReel](https://github.com/cahitatlas/metalreel/tree/30c376c2e1256a4059354684c1128a7e7d4596a7). The build verifies the archive, uses the native rendering components and patches layout, painting and encoding in the build directory. The upstream CLI stays intact for comparison. This repo has its own history.
+
+## How fast is it on Instagram reels?
+
+On an Apple M4 Pro, three full reels took **69.43 seconds with Remotion** and **58.14 seconds with FastMotion Match**. Match cut total export time by **16.3%**.
+
+- The 37-second reel took 19.76 seconds in Remotion and 16.56 seconds in Match.
+- The 48.2-second reel took 27.08 seconds in Remotion and 22.61 seconds in Match.
+- The 37.6-second reel took 22.59 seconds in Remotion and 18.97 seconds in Match.
+
+We checked all **3,070 frames** against fresh Remotion exports on the same Mac. All three Match exports passed the [comparison](tools/compare.py). The least similar frame scored 0.9855 SSIM, above the 0.970 threshold. Every frame timestamp and copied audio sample matched. When we compared both renderers with the archived originals, neither passed the picture checks.
+
+Both modes used Remotion 4.0.532, six workers and Metal at 1080 × 1920 and 25 fps. We used H.264 and BT.601, with CRF 16 for the first reel and 14 for the other two. Match streamed video on all three reels and reused 114 screenshots on the first with `--deduplicate`.
+
+We timed one run per reel in each mode with a warm cache. The timer included startup, bundling, rendering, encoding and copying the original audio. We checked the files afterward.
+
+**Native previews took 14.63 seconds total** with four workers and Metal. We compared each preview with a separate Remotion export at the same target bitrate. All three fell below the required average similarity of 0.995 SSIM, so use Match for final exports.
 
 ## Build
 
@@ -102,7 +118,7 @@ python3 tools/compare.py out/metalreel.mp4 out/native/final/fast-1.mp4 --output 
 
 The setup builds the reference CLI, generates local synthetic media and bundles the examples. First use may download fonts. Each LongForm timing includes process startup, frame rendering, encoding and file close. Installation, bundling and the separate comparison are outside the timer. The native benchmark bundles the examples again, runs three full exports, times a React control and times the compiler alone. It checks the compiler-only file against the control byte for byte. The cache benchmark disables native animation and direct Metal. It runs three exports with the tuned encoder, one with the previous settings and one with caching and the previous encoder. Five-second pauses between runs are outside the timings. The comparison decodes every frame, skipping duplicate files only if their bytes match. It reports scores around fades, caption changes, loop boundaries and chapter changes.
 
-## What the result covers
+## How fast is the five-minute synthetic benchmark?
 
 The [five-minute LongForm composition](https://github.com/cahitatlas/metalreel/blob/30c376c2e1256a4059354684c1128a7e7d4596a7/examples/src/compositions/LongForm.tsx) has fades, chapter changes, captions, a progress bar and a looping video. Both engines use the same prebuilt bundle, warm font cache and synthetic moving test pattern in the video slot. Both produce 9,000 frames at 1920 × 1080, 30 fps, H.264 and a 6 Mb/s target. The [published 33.21 second result](https://github.com/cahitatlas/metalreel/blob/30c376c2e1256a4059354684c1128a7e7d4596a7/bench/results/results.json#L453-L465) used different hardware and media.
 
