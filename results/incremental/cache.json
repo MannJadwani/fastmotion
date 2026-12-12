@@ -1,0 +1,346 @@
+{
+  "reference": {
+    "file": "cache-off.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 960,
+      "height": 540,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "4.000000",
+      "frames": 120
+    },
+    "audio": []
+  },
+  "candidate": {
+    "file": "cache-all.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 960,
+      "height": 540,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "4.000000",
+      "frames": 120
+    },
+    "audio": []
+  },
+  "thresholds": {
+    "max_pts_ms": 0.0,
+    "min_ssim": 0.999,
+    "min_frame_ssim": 0.995,
+    "min_psnr": 42.0,
+    "max_audio_rms_db": -60,
+    "max_audio_peak_db": -35
+  },
+  "errors": [],
+  "audio": [],
+  "video": {
+    "frames_compared": 120,
+    "max_pts_drift_us": 0,
+    "mean_ssim": 0.99954854,
+    "psnr_db": 59.7772,
+    "worst_ssim": {
+      "frame": 88,
+      "ssim": 0.999202,
+      "psnr_db": 55.9,
+      "reference_pts_us": 2933333,
+      "candidate_pts_us": 2933333
+    },
+    "worst_psnr": {
+      "frame": 84,
+      "ssim": 0.999207,
+      "psnr_db": 54.87,
+      "reference_pts_us": 2800000,
+      "candidate_pts_us": 2800000
+    },
+    "check_frames": [
+      {
+        "frame": 0,
+        "ssim": 1.0,
+        "psnr_db": "inf",
+        "reference_pts_us": 0,
+        "candidate_pts_us": 0
+      },
+      {
+        "frame": 1,
+        "ssim": 0.999903,
+        "psnr_db": 66.23,
+        "reference_pts_us": 33333,
+        "candidate_pts_us": 33333
+      },
+      {
+        "frame": 15,
+        "ssim": 0.999662,
+        "psnr_db": 63.34,
+        "reference_pts_us": 500000,
+        "candidate_pts_us": 500000
+      },
+      {
+        "frame": 16,
+        "ssim": 0.999736,
+        "psnr_db": 64.26,
+        "reference_pts_us": 533333,
+        "candidate_pts_us": 533333
+      },
+      {
+        "frame": 22,
+        "ssim": 0.999702,
+        "psnr_db": 62.82,
+        "reference_pts_us": 733333,
+        "candidate_pts_us": 733333
+      },
+      {
+        "frame": 23,
+        "ssim": 0.999713,
+        "psnr_db": 63.46,
+        "reference_pts_us": 766667,
+        "candidate_pts_us": 766667
+      },
+      {
+        "frame": 24,
+        "ssim": 0.999732,
+        "psnr_db": 63.67,
+        "reference_pts_us": 800000,
+        "candidate_pts_us": 800000
+      },
+      {
+        "frame": 41,
+        "ssim": 0.999674,
+        "psnr_db": 61.83,
+        "reference_pts_us": 1366667,
+        "candidate_pts_us": 1366667
+      },
+      {
+        "frame": 42,
+        "ssim": 0.999676,
+        "psnr_db": 61.89,
+        "reference_pts_us": 1400000,
+        "candidate_pts_us": 1400000
+      },
+      {
+        "frame": 45,
+        "ssim": 0.999675,
+        "psnr_db": 61.75,
+        "reference_pts_us": 1500000,
+        "candidate_pts_us": 1500000
+      },
+      {
+        "frame": 46,
+        "ssim": 0.999695,
+        "psnr_db": 62.39,
+        "reference_pts_us": 1533333,
+        "candidate_pts_us": 1533333
+      },
+      {
+        "frame": 47,
+        "ssim": 0.999692,
+        "psnr_db": 62.3,
+        "reference_pts_us": 1566667,
+        "candidate_pts_us": 1566667
+      },
+      {
+        "frame": 48,
+        "ssim": 0.99963,
+        "psnr_db": 60.13,
+        "reference_pts_us": 1600000,
+        "candidate_pts_us": 1600000
+      },
+      {
+        "frame": 52,
+        "ssim": 0.999595,
+        "psnr_db": 60.06,
+        "reference_pts_us": 1733333,
+        "candidate_pts_us": 1733333
+      },
+      {
+        "frame": 53,
+        "ssim": 0.999986,
+        "psnr_db": 69.48,
+        "reference_pts_us": 1766667,
+        "candidate_pts_us": 1766667
+      },
+      {
+        "frame": 54,
+        "ssim": 0.999699,
+        "psnr_db": 61.47,
+        "reference_pts_us": 1800000,
+        "candidate_pts_us": 1800000
+      },
+      {
+        "frame": 55,
+        "ssim": 0.999692,
+        "psnr_db": 61.58,
+        "reference_pts_us": 1833333,
+        "candidate_pts_us": 1833333
+      },
+      {
+        "frame": 56,
+        "ssim": 0.999588,
+        "psnr_db": 60.27,
+        "reference_pts_us": 1866667,
+        "candidate_pts_us": 1866667
+      },
+      {
+        "frame": 59,
+        "ssim": 0.999562,
+        "psnr_db": 60.15,
+        "reference_pts_us": 1966667,
+        "candidate_pts_us": 1966667
+      },
+      {
+        "frame": 60,
+        "ssim": 0.999558,
+        "psnr_db": 60.28,
+        "reference_pts_us": 2000000,
+        "candidate_pts_us": 2000000
+      },
+      {
+        "frame": 62,
+        "ssim": 0.999565,
+        "psnr_db": 60.4,
+        "reference_pts_us": 2066667,
+        "candidate_pts_us": 2066667
+      },
+      {
+        "frame": 63,
+        "ssim": 0.999561,
+        "psnr_db": 60.33,
+        "reference_pts_us": 2100000,
+        "candidate_pts_us": 2100000
+      },
+      {
+        "frame": 68,
+        "ssim": 0.999552,
+        "psnr_db": 60.12,
+        "reference_pts_us": 2266667,
+        "candidate_pts_us": 2266667
+      },
+      {
+        "frame": 69,
+        "ssim": 0.999562,
+        "psnr_db": 60.28,
+        "reference_pts_us": 2300000,
+        "candidate_pts_us": 2300000
+      },
+      {
+        "frame": 71,
+        "ssim": 0.999552,
+        "psnr_db": 60.11,
+        "reference_pts_us": 2366667,
+        "candidate_pts_us": 2366667
+      },
+      {
+        "frame": 72,
+        "ssim": 0.999341,
+        "psnr_db": 57.01,
+        "reference_pts_us": 2400000,
+        "candidate_pts_us": 2400000
+      },
+      {
+        "frame": 74,
+        "ssim": 0.999376,
+        "psnr_db": 57.41,
+        "reference_pts_us": 2466667,
+        "candidate_pts_us": 2466667
+      },
+      {
+        "frame": 83,
+        "ssim": 0.999355,
+        "psnr_db": 57.44,
+        "reference_pts_us": 2766667,
+        "candidate_pts_us": 2766667
+      },
+      {
+        "frame": 84,
+        "ssim": 0.999207,
+        "psnr_db": 54.87,
+        "reference_pts_us": 2800000,
+        "candidate_pts_us": 2800000
+      },
+      {
+        "frame": 87,
+        "ssim": 0.999267,
+        "psnr_db": 56.69,
+        "reference_pts_us": 2900000,
+        "candidate_pts_us": 2900000
+      },
+      {
+        "frame": 88,
+        "ssim": 0.999202,
+        "psnr_db": 55.9,
+        "reference_pts_us": 2933333,
+        "candidate_pts_us": 2933333
+      },
+      {
+        "frame": 91,
+        "ssim": 0.999259,
+        "psnr_db": 56.6,
+        "reference_pts_us": 3033333,
+        "candidate_pts_us": 3033333
+      },
+      {
+        "frame": 92,
+        "ssim": 0.999282,
+        "psnr_db": 56.82,
+        "reference_pts_us": 3066667,
+        "candidate_pts_us": 3066667
+      },
+      {
+        "frame": 95,
+        "ssim": 0.99928,
+        "psnr_db": 56.79,
+        "reference_pts_us": 3166667,
+        "candidate_pts_us": 3166667
+      },
+      {
+        "frame": 96,
+        "ssim": 0.999274,
+        "psnr_db": 57.72,
+        "reference_pts_us": 3200000,
+        "candidate_pts_us": 3200000
+      },
+      {
+        "frame": 110,
+        "ssim": 0.999306,
+        "psnr_db": 58.39,
+        "reference_pts_us": 3666667,
+        "candidate_pts_us": 3666667
+      },
+      {
+        "frame": 111,
+        "ssim": 0.999975,
+        "psnr_db": 70.94,
+        "reference_pts_us": 3700000,
+        "candidate_pts_us": 3700000
+      },
+      {
+        "frame": 112,
+        "ssim": 0.999567,
+        "psnr_db": 59.24,
+        "reference_pts_us": 3733333,
+        "candidate_pts_us": 3733333
+      },
+      {
+        "frame": 119,
+        "ssim": 0.999586,
+        "psnr_db": 61.29,
+        "reference_pts_us": 3966667,
+        "candidate_pts_us": 3966667
+      }
+    ]
+  },
+  "passed": true
+}

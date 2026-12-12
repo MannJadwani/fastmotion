@@ -21,7 +21,19 @@ for file in CSS Encoder JSRuntime Layout Painter Stability Text WebFallback; do
     cp ".work/reference/Sources/metalreel/$file.swift" .work/engine/
 done
 cp -R .work/reference/Sources/metalreel/Resources .work/engine/
-patch -s .work/engine/Encoder.swift < tools/encoder.patch
+patch -s -V none -F 0 .work/engine/Encoder.swift < tools/encoder.patch
+patch -s -V none -F 0 .work/engine/Encoder.swift < tools/metal.patch
+patch -s -V none -F 0 .work/engine/Layout.swift < tools/layout.patch
+patch -s -V none -F 0 .work/engine/Painter.swift < tools/painter.patch
+(cd .work/engine && patch -s -V none -F 0 -p0 < ../../tools/media.patch)
+patch -s -V none -F 0 .work/engine/Layout.swift < tools/fit-layout.patch
+patch -s -V none -F 0 .work/engine/Painter.swift < tools/fit-painter.patch
+(cd .work/engine && patch -s -V none -F 0 -p0 < ../../tools/text-fidelity.patch)
+(cd .work/engine && patch -s -V none -F 0 -p0 < ../../tools/surface.patch)
+patch -s -V none -F 0 .work/engine/Painter.swift < tools/video-color.patch
+(cd .work/engine && patch -s -V none -F 0 -p0 < ../../tools/effects.patch)
+patch -s -V none -F 0 .work/engine/Painter.swift < tools/sprites.patch
+patch -s -V none -F 0 .work/engine/Encoder.swift < tools/hold.patch
 cp Sources/*.swift .work/engine/
 cargo build --locked --release
 swift build -j 5 -c release

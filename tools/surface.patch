@@ -1,0 +1,177 @@
+--- WebFallback.swift
++++ WebFallback.swift
+@@ -1,110 +1,6 @@
+-// WebKit fallback: anything the native painter can't draw (SVG, clip-path, mask, drop-shadow, …) is
+-// rendered by WebKit — only that element, at its exact on-screen transform — and returned as a PNG.
+-// Results are cached by content, so a static logo or an SVG that repeats is rendered once. The PNG cache is bounded: per run
+-// (LRU, 2,000 files / 1 GB; an evicted PNG is deleted) and on disk across runs (pruned to 512 MB at start, oldest first).
+ import Foundation
+-import AppKit
+-import WebKit
+ import AVFoundation
+-import CryptoKit
+ 
+-final class WebFallback: NSObject, WKNavigationDelegate {
+-	private var web: WKWebView!
+-	private var window: NSWindow!
+-	private var loaded = false, navigation: WKNavigation?
+-	private let dir: URL
+-	private(set) var renders = 0, hits = 0
+-	private let memo = ByteLRU<String>(maxBytes: 1 << 30, maxCount: 2000) // key → PNG path; cost = file size
+-
+-	override init() {
+-		dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("MetalReel/fallback", isDirectory: true)
+-		try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+-		WebFallback.prune(dir, keep: 512 << 20)
+-		memo.onEvict = { try? FileManager.default.removeItem(atPath: $0) }
+-		super.init()
+-		_ = NSApplication.shared
+-		NSApp.setActivationPolicy(.prohibited)
+-		let cfg = WKWebViewConfiguration()
+-		cfg.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+-		cfg.suppressesIncrementalRendering = true
+-		web = WKWebView(frame: CGRect(x: 0, y: 0, width: 64, height: 64), configuration: cfg)
+-		web.setValue(false, forKey: "drawsBackground")
+-		web.navigationDelegate = self
+-		// an off-screen window keeps WebKit painting (views outside a window are throttled)
+-		window = NSWindow(contentRect: CGRect(x: -20000, y: -20000, width: 64, height: 64), styleMask: [.borderless], backing: .buffered, defer: false)
+-		window.contentView = web
+-		window.orderBack(nil)
+-	}
+-
+-	// only the current page counts: a late callback from a timed-out earlier load must not release the next snapshot early
+-	func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { if navigation === self.navigation { loaded = true } }
+-	func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { if navigation === self.navigation { loaded = true } }
+-	func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { if navigation === self.navigation { loaded = true } }
+-
+-	/// Delete leftover .html files and the oldest PNGs until the cache holds at most `keep` bytes.
+-	static func prune(_ dir: URL, keep: Int) {
+-		let fm = FileManager.default
+-		guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey]) else { return }
+-		var pngs: [(URL, Date, Int)] = []
+-		for f in files {
+-			if f.pathExtension == "html" { try? fm.removeItem(at: f); continue }
+-			let v = try? f.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+-			pngs.append((f, v?.contentModificationDate ?? .distantPast, v?.fileSize ?? 0))
+-		}
+-		var total = pngs.reduce(0) { $0 + $1.2 }
+-		for (f, _, size) in pngs.sorted(by: { $0.1 < $1.1 }) where total > keep { try? fm.removeItem(at: f); total -= size }
+-	}
+-
+-	private func spin(_ cond: () -> Bool, timeout: Double = 15) -> Bool {
+-		let t0 = Date()
+-		while !cond() { if Date().timeIntervalSince(t0) > timeout { return false }; RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.002)) }
+-		return true
+-	}
+-
+-	/// Render `html` (one element) through `matrix` (element-local → canvas px) into a size-px PNG.
+-	func render(html: String, inherited c: Computed, matrix m: CGAffineTransform, opacity: Double, size: CGSize, fontFaces: String) -> String? {
+-		let wrapper = "position:absolute;left:0;top:0;transform-origin:0 0;transform:matrix(\(m.a),\(m.b),\(m.c),\(m.d),\(m.tx),\(m.ty));opacity:\(opacity);" +
+-			"font-family:\(c.fontFamily);font-size:\(c.fontSize)px;font-weight:\(Int(c.fontWeight));font-style:\(c.italic ? "italic" : "normal");color:\(CSS.computed(c.color));letter-spacing:\(c.letterSpacing)px;text-align:\(c.textAlign);white-space:\(c.whiteSpace)"
+-		let page = "<!doctype html><html><head><meta charset=utf-8><style>\(fontFaces) html,body{margin:0;padding:0;background:transparent;overflow:hidden;width:\(Int(size.width))px;height:\(Int(size.height))px} *{box-sizing:border-box}</style></head><body><div style=\"\(wrapper)\">\(html)</div></body></html>"
+-		let key = Insecure.SHA1.hash(data: Data((page + "\(size)").utf8)).map { String(format: "%02x", $0) }.joined()
+-		if let p = memo.get(key) { hits += 1; return p }
+-		let png = dir.appendingPathComponent(key + ".png")
+-		if let size = (try? FileManager.default.attributesOfItem(atPath: png.path))?[.size] as? Int {
+-			try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: png.path) // recently used: kept by prune()
+-			memo.set(key, png.path, cost: size); hits += 1; return png.path
+-		}
+-		let htmlURL = dir.appendingPathComponent(key + ".html")
+-		try? page.write(to: htmlURL, atomically: true, encoding: .utf8)
+-		defer { try? FileManager.default.removeItem(at: htmlURL) }
+-		window.setContentSize(size); web.frame = CGRect(origin: .zero, size: size)
+-		loaded = false
+-		navigation = web.loadFileURL(htmlURL, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+-		guard spin({ loaded }) else { return nil }
+-		// wait for web fonts + one paint
+-		var fontsReady = false
+-		web.evaluateJavaScript("document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => 1)") { _, _ in fontsReady = true }
+-		_ = spin({ fontsReady }, timeout: 5)
+-		var out: CGImage?, done = false
+-		let sc = WKSnapshotConfiguration(); sc.rect = CGRect(origin: .zero, size: size); sc.afterScreenUpdates = true; sc.snapshotWidth = NSNumber(value: Double(size.width))
+-		web.takeSnapshot(with: sc) { img, _ in
+-			if let img { var r = CGRect(origin: .zero, size: img.size); out = img.cgImage(forProposedRect: &r, context: nil, hints: nil) }
+-			done = true
+-		}
+-		guard spin({ done }), let cg = out else { return nil }
+-		// normalize to exactly size px, sRGB, premultiplied
+-		let w = Int(size.width), h = Int(size.height)
+-		guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: SRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+-		ctx.interpolationQuality = .high
+-		ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+-		guard let img = ctx.makeImage(), let dst = CGImageDestinationCreateWithURL(png as CFURL, "public.png" as CFString, 1, nil) else { return nil }
+-		CGImageDestinationAddImage(dst, img, nil); CGImageDestinationFinalize(dst)
+-		renders += 1
+-		if renders == 500 { log("  [warn] WebKit fallback: 500 distinct elements rendered so far (animated SVG, clip-path, mask…); each takes a WebKit page load. For long renders of such content, --mode hybrid is much faster.") }
+-		memo.set(key, png.path, cost: ((try? FileManager.default.attributesOfItem(atPath: png.path))?[.size] as? Int) ?? 0)
+-		return png.path
+-	}
+-}
+-
+ /// Box tree → HTML for the WebKit fallback (the element and its subtree, styles inline).
+ enum Markup {
+ 	static func kebab(_ k: String) -> String {
+@@ -121,7 +17,7 @@
+ 			for k in ["position", "top", "left", "right", "bottom", "inset", "margin", "marginTop", "marginLeft", "marginRight", "marginBottom", "transform", "translate", "rotate", "scale", "opacity", "flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf"] { style[k] = nil }
+ 			style["position"] = "relative"; style["width"] = "\(size.width)px"; style["height"] = "\(size.height)px"
+ 		}
+-		let css = style.map { "\(kebab($0.key)):\($0.value)" }.joined(separator: ";")
++		let css = style.sorted { $0.key < $1.key }.map { "\(kebab($0.key)):\($0.value)" }.joined(separator: ";")
+ 		if var m = b.markup {
+ 			// inject the computed size/style onto the outer tag of serialized markup (svg)
+ 			if root, let close = m.firstIndex(of: ">") {
+@@ -133,7 +29,7 @@
+ 		}
+ 		let tag = b.tag.hasPrefix("#") ? "div" : b.tag
+ 		var attrs = ""
+-		for (k, v) in b.attrs { if k == "video" || k == "time" || k == "toneMapped" { continue }; attrs += " \(k)=\"\(esc("\(k == "src" ? "file://" : "")\(v)"))\"" }
++		for (k, v) in b.attrs.sorted(by: { $0.key < $1.key }) { if k == "video" || k == "time" || k == "toneMapped" { continue }; attrs += " \(k)=\"\(esc("\(k == "src" ? "file://" : "")\(v)"))\"" }
+ 		let inner = b.children.map { element($0, size: .zero, root: false) }.joined()
+ 		return "<\(tag)\(attrs) style=\"\(esc(css))\">\(inner)</\(tag)>"
+ 	}
+--- Layout.swift
++++ Layout.swift
+@@ -102,6 +102,7 @@
+ 		}
+ 		state?.clear()
+ 		guard let any = try? JSONSerialization.jsonObject(with: Data(json.utf8)), let rootObj = any as? [String: Any] else { return [] }
++		fallback?.definitions.removeAll(keepingCapacity: true)
+ 		let root = build(rootObj, parent: nil)
+ 		root.style["position"] = "relative"; root.style["width"] = "\(W)px"; root.style["height"] = "\(H)px"
+ 		cascade(root, inherited: Computed(), parentDisplay: "block")
+@@ -131,6 +132,10 @@
+ 		let b = Box(tag: (o["t"] as? String) ?? "div", style: (o["s"] as? [String: String]) ?? [:], attrs: (o["a"] as? [String: Any]) ?? [:], text: nil, markup: o["h"] as? String)
+ 		b.parent = parent
+ 		state?.boxes.append(b)
++		if b.tag == "svg", let svg = b.markup, svg.contains("<defs"),
++		   (b.attrs["width"] as? String == "0" || b.attrs["height"] as? String == "0") {
++			fallback?.definitions.append(svg)
++		}
+ 		for c in (o["c"] as? [Any]) ?? [] {
+ 			if let s = c as? String { let t = Box(tag: "#text", style: [:], attrs: [:], text: s, markup: nil); t.parent = b; b.children.append(t) }
+ 			else if let d = c as? [String: Any] { b.children.append(build(d, parent: b)) }
+@@ -835,11 +840,11 @@
+ 		let size = CGSize(width: ceil((f.width + 2 * pad) * ss), height: ceil((f.height + 2 * pad) * ss))
+ 		let html = Markup.element(b, size: f.size, root: true)
+ 		let m = CGAffineTransform(translationX: pad, y: pad).concatenating(CGAffineTransform(scaleX: ss, y: ss))
+-		guard let png = fallback.render(html: html, inherited: b.parent?.cs ?? b.cs, matrix: m, opacity: 1, size: size, fontFaces: faceRules.joined(separator: " ")) else { Diagnostics.warn("WebKit could not render \(reason)"); return }
++		guard let surface = fallback.render(html: html, inherited: b.parent?.cs ?? b.cs, matrix: m, opacity: 1, size: size, fontFaces: faceRules.joined(separator: " ")) else { Diagnostics.warn("WebKit could not render \(reason)"); return }
+ 		Diagnostics.warn("rendered by WebKit (once, then cached): \(reason)")
+ 		let local = CGRect(x: -pad, y: -pad, width: size.width / ss, height: size.height / ss)
+ 		let rot = abs(G.b) > 1e-4 || abs(G.c) > 1e-4
+-		var op: [String: Any] = ["t": "i", "src": png, "fit": "fill", "r": 0.0, "o": c.o, "c": c.clip]
++		var op: [String: Any] = ["t": "i", "surface": surface, "fit": "fill", "r": 0.0, "o": c.o, "c": c.clip]
+ 		if rot { placeRot(&op, local, G) } else { let q = local.applying(G); op["b"] = [q.minX, q.minY, q.width, q.height] }
+ 		if !c.fl.isEmpty { op["fl"] = c.fl }
+ 		if let bm = c.bm { op["bm"] = bm }
+--- Painter.swift
++++ Painter.swift
+@@ -528,6 +528,8 @@
+ 			retained.append(sb)
+ 			if vs.hlg { cube.inputImage = CIImage(cvPixelBuffer: pb, options: [.colorSpace: NSNull()]); src = cube.outputImage! }
+ 			else { src = CIImage(cvPixelBuffer: pb, options: [.colorSpace: NSNull()]) } // like Chrome/Remotion: matrix conversion, no color management
++		} else if let surface = op["surface"] as? CIImage {
++			src = surface
+ 		} else if let path = op["src"] as? String {
+ 			src = images.get(path) ?? {
+ 				guard let s = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil), let cg = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return .empty() }

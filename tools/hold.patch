@@ -1,0 +1,29 @@
+--- Encoder.swift
++++ Encoder.swift
+@@ -124,8 +124,26 @@
+ 			p.done.signal()
+ 		}
+ 		commands.commit()
++		if pending.count >= inFlight { drain(pending.removeFirst()) }
++		count += 1
++		return true
++	}
++
++	/// Consecutive identical React snapshots can share one immutable final
++	/// buffer. Keep a distinct PTS and audio update for every timeline frame.
++	/// drain() visits the original before any repeat, so the first consumer
++	/// already waited for the GPU fence even for a run longer than inFlight.
++	private(set) var heldFrames = 0
++	func appendHeld(assets: [[String: Any]]) -> Bool {
++		guard let previous = pending.last else { return false }
++		Session.checkpoint(frame: count)
++		addAudio(assets)
++		let repeatFrame = Pending(pb: previous.pb, i: count, keep: [])
++		repeatFrame.done.signal()
++		pending.append(repeatFrame)
+ 		if pending.count >= inFlight { drain(pending.removeFirst()) }
+ 		count += 1
++		heldFrames += 1
+ 		return true
+ 	}
+ 

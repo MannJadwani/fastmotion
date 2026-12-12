@@ -1,0 +1,220 @@
+--- Layout.swift
++++ Layout.swift
+@@ -10,6 +10,7 @@
+ // drop-shadow, canvas) is rendered by WebKit for that element only (see WebFallback.swift).
+ import Foundation
+ import CoreGraphics
++import CoreImage
+ import CoreText
+ import CYoga
+ import ImageIO
+@@ -65,6 +66,8 @@
+ 	let W: Double, H: Double
+ 	let fonts: FontRegistry
+ 	let fallback: WebFallback?
++	weak var layerPainter: Painter?
++	lazy var effects = LayerEffects(fonts)
+ 	private let config: YGConfigRef
+ 	private var videoSizes: [String: CGSize] = [:]
+ 	private var imageSizes: [String: CGSize] = [:]
+@@ -609,7 +612,7 @@
+ 		return CGRect(x: Double(YGNodeLayoutGetLeft(n)), y: Double(YGNodeLayoutGetTop(n)), width: Double(YGNodeLayoutGetWidth(n)), height: Double(YGNodeLayoutGetHeight(n)))
+ 	}
+ 
+-	private func paint(_ b: Box, parent G0: CGAffineTransform, ctx c0: PaintCtx, ops: inout [[String: Any]], refresh: Bool = false) {
++	private func paint(_ b: Box, parent G0: CGAffineTransform, ctx c0: PaintCtx, ops: inout [[String: Any]], refresh: Bool = false, surfaceRoot: Bool = false) {
+ 		guard !b.isText, b.display != "none", let n = b.node, YGNodeStyleGetDisplay(n) != .none else { return }
+ 		let f = frame(b)
+ 		if !refresh, let saved = b.paintRecord, saved.frame == f {
+@@ -641,17 +644,26 @@
+ 			c.textOffsetY = 0
+ 		}
+ 		if let o = b["opacity"].flatMap({ Double($0.hasSuffix("%") ? String($0.dropLast()) : $0).map { $0 > 1 && b["opacity"]!.hasSuffix("%") ? $0 / 100 : $0 } }) { c.o *= max(0, min(1, o)) }
++		// A filtered group composites its descendants in local coordinates.
++		if surfaceRoot { G = .identity; c.o = 1 }
+ 		if c.o < 0.002 { return }
+ 		let rot = abs(G.b) > 1e-4 || abs(G.c) > 1e-4
+ 		let k = rot ? 1 : abs(G.d) // scale applied to font sizes / radii in axis-aligned mode
+ 		if !rot && abs(abs(G.a) - abs(G.d)) > 0.01 * abs(G.d) { Diagnostics.warn("non-uniform scale on text/radius approximated") }
+ 
+ 		// effects needing WebKit for this element only
+-		let (okF, badF) = CSS.filters(b["filter"], cx)
++		let (okF, badF) = CSS.filters(surfaceRoot ? nil : b["filter"], cx)
+ 		var reason: String? = nil
+ 		if b.markup != nil { reason = b.tag == "svg" ? "SVG" : b.tag }
+ 		else if !badF.isEmpty { reason = "filter \(badF.joined(separator: " "))" }
+-		else if let cp = b["clipPath"] ?? b["WebkitClipPath"], cp != "none" { reason = "clip-path" }
++		else if let cp = b["clipPath"] ?? b["WebkitClipPath"], cp != "none" {
++			if let inset = LayerEffects.inset(cp, f.size, cx), !rot, b["mask"] == nil, b["maskImage"] == nil,
++			   b["WebkitMask"] == nil, b["WebkitMaskImage"] == nil {
++				if inset.isEmpty { return }
++				let q = inset.applying(G)
++				c.clip.append([q.minX, q.minY, q.width, q.height, 0].map { Double($0) })
++			} else { reason = "clip-path" }
++		}
+ 		else if let mk = b["maskImage"] ?? b["WebkitMaskImage"] ?? b["mask"] ?? b["WebkitMask"], mk != "none" { reason = "mask" }
+ 		else if let s = b.attrs["src"] as? String, s.lowercased().hasSuffix(".svg") { reason = "SVG image" }
+ 		if let reason {
+@@ -663,7 +675,7 @@
+ 			}
+ 		}
+ 		if !okF.isEmpty { c.fl += okF.map { $0.hasPrefix("blur(") ? "blur(\(CSS.fmt((Double($0.dropFirst(5).dropLast(3)) ?? 0) * k))px)" : $0 } }
+-		if let bm = b["mixBlendMode"], bm != "normal" { c.bm = bm; Diagnostics.warn("mix-blend-mode \(bm)") }
++		if !surfaceRoot, let bm = b["mixBlendMode"], bm != "normal" { c.bm = bm; Diagnostics.warn("mix-blend-mode \(bm)") }
+ 
+ 		let local = CGRect(x: 0, y: 0, width: f.width, height: f.height)
+ 		func place(_ op: inout [String: Any], _ r: CGRect) {
+@@ -719,7 +731,13 @@
+ 			let (bw, bc) = borderSpec(b, cx, current: current)
+ 			if let bw, let bc, bw > 0 { r["br"] = ["w": bw * k, "c": CSS.computed(bc)] }
+ 			if let bf = b["backdropFilter"] ?? b["WebkitBackdropFilter"], bf != "none" { let (ok, bad) = CSS.filters(bf, cx); if !ok.isEmpty { r["bf"] = ok }; if !bad.isEmpty { Diagnostics.warn("backdrop-filter \(bad.joined()) ignored") } }
+-			if r.count > 1 { r["r"] = radius(b, f, k); place(&r, local); ops.insert(r, at: ops.count) }
++			if r.count > 1 {
++				r["r"] = radius(b, f, k)
++				if let raw = b["borderRadius"], case let .percent(p) = CSS.length(raw, cx), p >= 50 {
++					r["ellipse"] = true
++				}
++				place(&r, local); ops.append(r)
++			}
+ 			if let backgroundOp { ops.append(backgroundOp) }
+ 			// single-side borders (e.g. an accent bar via border-left): painted as strips, corners not rounded
+ 			if r["br"] == nil {
+@@ -895,11 +913,29 @@
+ 		let scale = max(abs(G.a) + abs(G.c), abs(G.b) + abs(G.d))
+ 		let ss = scale <= 1.01 ? 1.0 : min(4, ceil(scale * 2) / 2) // supersample in 0.5 steps so small animations reuse the bitmap
+ 		let size = CGSize(width: ceil((f.width + 2 * pad) * ss), height: ceil((f.height + 2 * pad) * ss))
+-		let html = Markup.element(b, size: f.size, root: true)
+ 		let m = CGAffineTransform(translationX: pad, y: pad).concatenating(CGAffineTransform(scaleX: ss, y: ss))
+-		guard let surface = fallback.render(html: html, inherited: b.parent?.cs ?? b.cs, matrix: m, opacity: 1, size: size, fontFaces: faceRules.joined(separator: " ")) else { Diagnostics.warn("WebKit could not render \(reason)"); return }
+-		Diagnostics.warn("rendered by WebKit (once, then cached): \(reason)")
+-		let local = CGRect(x: -pad, y: -pad, width: size.width / ss, height: size.height / ss)
++		var local = CGRect(x: -pad, y: -pad, width: size.width / ss, height: size.height / ss)
++		var layer: CIImage?
++		if b.markup == nil, let painter = layerPainter,
++		   let graph = effects.definition(b["filter"], in: fallback.definitions) {
++			var group: [[String: Any]] = []
++			paint(b, parent: .identity, ctx: PaintCtx(), ops: &group, refresh: true, surfaceRoot: true)
++			b.paintRecord = nil
++			if state == nil { group = group.map { NativeFrontEnd.normalize($0) as! [String: Any] } }
++			if let region = graph.bounds(f.size, including: group) {
++				let input = painter.frame(group, layerBounds: region)
++				layer = effects.apply(graph, source: input, region: region)
++				if layer != nil { local = region }
++			}
++		} else if b.tag == "svg" {
++			layer = effects.vector(b, size: size, matrix: m, viewport: f.size)
++		}
++		if layer == nil {
++			let html = Markup.element(b, size: f.size, root: true)
++			layer = fallback.render(html: html, inherited: b.parent?.cs ?? b.cs, matrix: m, opacity: 1, size: size, fontFaces: faceRules.joined(separator: " "))
++			Diagnostics.warn("WebKit layer: \(reason)")
++		}
++		guard let surface = layer else { return }
+ 		let rot = abs(G.b) > 1e-4 || abs(G.c) > 1e-4
+ 		var op: [String: Any] = ["t": "i", "surface": surface, "fit": "fill", "r": 0.0, "o": c.o, "c": c.clip]
+ 		if rot { placeRot(&op, local, G) } else { let q = local.applying(G); op["b"] = [q.minX, q.minY, q.width, q.height] }
+--- Painter.swift
++++ Painter.swift
+@@ -480,21 +480,33 @@
+ 
+ 	func box(_ op: [String: Any]) -> CIImage {
+ 		let b = op["b"] as! [Double], r = rect(b), radius = (op["r"] as? Double) ?? 0
++		// A CSS percentage radius is relative to each axis independently.
++		func shape(_ rect: CGRect, _ rad: Double, _ color: CIColor) -> CIImage {
++			guard op["ellipse"] as? Bool == true, rect.width > 0, rect.height > 0 else { return rounded(rect, rad, color) }
++			let edge = max(rect.width, rect.height)
++			let disk = rounded(CGRect(x: 0, y: 0, width: edge, height: edge), edge / 2, color)
++			return disk.transformed(by: CGAffineTransform(a: rect.width / edge, b: 0, c: 0, d: rect.height / edge,
++			                                             tx: rect.minX, ty: rect.minY))
++		}
+ 		var img = CIImage.empty()
+ 		for g in ((op["sh"] as? [[String: Any]]) ?? []).reversed() where !((g["ic"] as? Bool) ?? false) {
+ 			guard let c = cssColor(g["c"] as? String), c.a > 0 else { continue }
+ 			let spread = g["s"] as! Double, blur = g["b"] as! Double
+-			var s = rounded(r.insetBy(dx: -spread, dy: -spread).offsetBy(dx: g["x"] as! Double, dy: -(g["y"] as! Double)), radius > 0 ? radius + spread : 0, ciColor(c))
++			var s = shape(r.insetBy(dx: -spread, dy: -spread).offsetBy(dx: g["x"] as! Double, dy: -(g["y"] as! Double)), radius > 0 ? radius + spread : 0, ciColor(c))
+ 			if blur > 0.5 { s = s.applyingGaussianBlur(sigma: blur / 2).cropped(to: r.insetBy(dx: -spread - blur * 2 - 40, dy: -spread - blur * 2 - 40).offsetBy(dx: g["x"] as! Double, dy: -(g["y"] as! Double))) }
+-			img = s.composited(over: img)
++			// An outer shadow never fills the interior of a transparent border.
++			let cut = CIFilter.sourceOutCompositing()
++			cut.inputImage = s
++			cut.backgroundImage = shape(r, radius, .white)
++			img = (cut.outputImage ?? s).composited(over: img)
+ 		}
+ 		// background covers the border box (background-clip: border-box); the border ring is painted on top
+-		if let bg = cssColor(op["bg"] as? String) { img = rounded(r, radius, ciColor(bg)).composited(over: img) }
++		if let bg = cssColor(op["bg"] as? String) { img = shape(r, radius, ciColor(bg)).composited(over: img) }
+ 		var ring: CIImage? = nil
+ 		if let bw = op["br"] as? [String: Any], let c = cssColor(bw["c"] as? String) {
+ 			let w = bw["w"] as! Double
+-			let f = CIFilter.sourceOutCompositing(); f.inputImage = rounded(r, radius, ciColor(c))
+-			f.backgroundImage = rounded(r.insetBy(dx: w, dy: w), max(0, radius - w), CIColor(red: 1, green: 1, blue: 1)); ring = f.outputImage!
++			let f = CIFilter.sourceOutCompositing(); f.inputImage = shape(r, radius, ciColor(c))
++			f.backgroundImage = shape(r.insetBy(dx: w, dy: w), max(0, radius - w), CIColor(red: 1, green: 1, blue: 1)); ring = f.outputImage!
+ 		}
+ 		if let gi = op["gi"] as? String {
+ 			let w = Int(b[2].rounded(.up)), h = Int(b[3].rounded(.up))
+@@ -511,7 +523,7 @@
+ 		for g in ((op["sh"] as? [[String: Any]]) ?? []).reversed() where (g["ic"] as? Bool) ?? false {
+ 			guard let c = cssColor(g["c"] as? String), c.a > 0 else { continue }
+ 			let spread = g["s"] as! Double, blur = g["b"] as! Double, dx = g["x"] as! Double, dy = g["y"] as! Double
+-			var hole = rounded(r.insetBy(dx: spread, dy: spread).offsetBy(dx: dx, dy: -dy), max(0, radius - spread), CIColor(red: 1, green: 1, blue: 1))
++			var hole = shape(r.insetBy(dx: spread, dy: spread).offsetBy(dx: dx, dy: -dy), max(0, radius - spread), CIColor(red: 1, green: 1, blue: 1))
+ 			if blur > 0.5 { hole = hole.applyingGaussianBlur(sigma: blur / 2) }
+ 			let f = CIFilter.sourceOutCompositing(); f.inputImage = CIImage(color: ciColor(c)).cropped(to: r); f.backgroundImage = hole
+ 			img = clip(f.outputImage!, r, radius).composited(over: img)
+@@ -723,7 +735,7 @@
+ 		var local = op; local["b"] = [fx, fy, q(b[2]), q(b[3])]; local["c"] = []; local["o"] = 1
+ 		if let r = op["r"] as? Double { local["r"] = q(r) }
+ 		var key = ""
+-		for k in ["b", "r", "bg", "gi", "sh", "br", "fl"] { if let v = local[k] { key += "\(k)=\(v);" } }
++		for k in ["b", "r", "bg", "gi", "sh", "br", "fl", "ellipse"] { if let v = local[k] { key += "\(k)=\(v);" } }
+ 		let img = sprites.get(key) ?? {
+ 			var i = box(local)
+ 			if let fl = op["fl"] as? [String] { i = applyFilters(i, fl) }
+@@ -735,9 +747,14 @@
+ 		return img.transformed(by: CGAffineTransform(translationX: ix, y: -iy))
+ 	}
+ 
+-	func frame(_ ops: [[String: Any]]) -> CIImage {
+-		layerCache?.beginFrame()
+-		var img = CIImage(color: CIColor(red: 0, green: 0, blue: 0)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
++	func frame(_ ops: [[String: Any]], layerBounds: CGRect? = nil) -> CIImage {
++		// Local SVG filter groups start transparent and must not disturb the
++		// backdrop cache or advance the outer video's decoder clock.
++		let cache = layerBounds == nil ? layerCache : nil
++		cache?.beginFrame()
++		let box = layerBounds ?? CGRect(x: 0, y: 0, width: W, height: H)
++		let area = CGRect(x: box.minX, y: H - box.maxY, width: box.width, height: box.height)
++		var img = CIImage(color: layerBounds == nil ? .black : .clear).cropped(to: area)
+ 		// Consecutive layers with the same blend mode are merged among themselves first, then blended onto the backdrop once
+ 		// (in CSS the inside of an element with mix-blend-mode is isolated and composited the same way; hundreds of particles = one blend).
+ 		var group: CIImage? = nil, groupBM: String? = nil
+@@ -751,7 +768,7 @@
+ 				group = group.map { layer.composited(over: $0) } ?? layer
+ 			} else { finishGroup(); img = layer.composited(over: img) }
+ 		}
+-		let skip = layerCache?.backdrop(ops, painter: self, image: &img) ?? 0
++		let skip = cache?.backdrop(ops, painter: self, image: &img) ?? 0
+ 		for op in ops.dropFirst(skip) {
+ 			var layer: CIImage?
+ 			if (op["t"] as? String) == "g" { if var h = prerendered(op) { if let fl = op["fl"] as? [String] { h = applyFilters(h, fl) }; put(finish(h, op), op) }; continue }
+@@ -773,7 +790,7 @@
+ 					img = backdrop.composited(over: img)
+ 				}
+ 				if let k = sprite(op) { put(finish(k, op), op); continue }
+-				layer = layerCache?.layer(op, painter: self) ?? draw(op)
++				layer = cache?.layer(op, painter: self) ?? draw(op)
+ 			}
+ 			if var layer {
+ 				if let fl = op["fl"] as? [String] { layer = applyFilters(layer, fl) }
+@@ -781,6 +798,9 @@
+ 			}
+ 		}
+ 		finishGroup()
++		if layerBounds != nil {
++			return img.cropped(to: area).transformed(by: CGAffineTransform(translationX: -area.minX, y: -area.minY))
++		}
+ 		// a video that has not been on screen for 5 s gives back its decoder session and prefetched frames (reopened if it returns)
+ 		frameNo += 1
+ 		if frameNo % 30 == 0 { for (p, f) in videoUsed where frameNo - f > 150 { videos.removeValue(forKey: p)?.close(); videoUsed.removeValue(forKey: p) } }

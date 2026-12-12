@@ -1,0 +1,97 @@
+--- Layout.swift
++++ Layout.swift
+@@ -627,6 +627,7 @@
+ 			let bgShort = b["background"]
+ 			var bgColor: RGBA? = b["backgroundColor"].flatMap { CSS.color($0, current: current) }
+ 			var bgImage = b["backgroundImage"]
++			var backgroundOp: [String:Any]?
+ 			if let s = bgShort {
+ 				if s.contains("gradient(") || s.contains("url(") { bgImage = bgImage ?? s
+ 					if let last = CSS.splitSpaces(splitTopLevelCommas(Substring(s)).last ?? "").last, let col = CSS.color(last) { bgColor = bgColor ?? col } }
+@@ -639,7 +640,16 @@
+ 					let u = String(gi[m]).replacingOccurrences(of: "url(", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "\"') "))
+ 					if let p = JSRuntimeBridge.resolve?(u) {
+ 						var io: [String: Any] = ["t": "i", "src": p, "fit": ["cover": "cover", "contain": "contain"][b["backgroundSize"] ?? ""] ?? "fill", "r": radius(b, f, k)]
+-						place(&io, local); ops.append(io)
++						if let size = b["backgroundSize"] {
++							let parts = CSS.splitSpaces(size)
++							if parts.count == 2, parts[1] == "auto", parts[0].hasSuffix("px"), let width = Double(parts[0].dropLast(2)) {
++								let pos = CSS.splitSpaces(b["backgroundPosition"] ?? "0 0")
++								let offset = pos.count > 1 ? Double(pos[1].replacingOccurrences(of: "px", with: "")) ?? 0 : 0
++								io["bgWidth"] = width * k
++								io["bgOffset"] = offset * k
++							}
++						}
++						place(&io, local); backgroundOp = io
+ 						if b["backgroundSize"] == nil { Diagnostics.warn("background-image url() without background-size drawn stretched") }
+ 					}
+ 				}
+@@ -649,6 +659,7 @@
+ 			if let bw, let bc, bw > 0 { r["br"] = ["w": bw * k, "c": CSS.computed(bc)] }
+ 			if let bf = b["backdropFilter"] ?? b["WebkitBackdropFilter"], bf != "none" { let (ok, bad) = CSS.filters(bf, cx); if !ok.isEmpty { r["bf"] = ok }; if !bad.isEmpty { Diagnostics.warn("backdrop-filter \(bad.joined()) ignored") } }
+ 			if r.count > 1 { r["r"] = radius(b, f, k); place(&r, local); ops.insert(r, at: ops.count) }
++			if let backgroundOp { ops.append(backgroundOp) }
+ 			// single-side borders (e.g. an accent bar via border-left): painted as strips, corners not rounded
+ 			if r["br"] == nil {
+ 				for (i, side) in ["Top", "Right", "Bottom", "Left"].enumerated() {
+--- Painter.swift
++++ Painter.swift
+@@ -339,8 +339,10 @@
+ 	private func openReader(_ t: Double) {
+ 		prefetcher?.stop()
+ 		let r = try! AVAssetReader(asset: asset)
++		let subtype = track.formatDescriptions.first.map { CMFormatDescriptionGetMediaSubType($0 as! CMFormatDescription) }
++		let alpha = subtype == kCMVideoCodecType_AppleProRes4444 || subtype == kCMVideoCodecType_AppleProRes4444XQ
+ 		let o = AVAssetReaderTrackOutput(track: track, outputSettings: [
+-			kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
++			kCVPixelBufferPixelFormatTypeKey as String: alpha ? kCVPixelFormatType_32BGRA : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+ 			kCVPixelBufferMetalCompatibilityKey as String: true, kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+ 		])
+ 		o.alwaysCopiesSampleData = false
+@@ -541,6 +543,10 @@
+ 			target = CGRect(x: r.midX - iw * s / 2, y: r.midY - ih * s / 2, width: iw * s, height: ih * s)
+ 		default: break
+ 		}
++		if let w = op["bgWidth"] as? Double, w > 0 {
++			let h = w * ih / iw
++			target = CGRect(x: r.minX, y: r.maxY - h - (op["bgOffset"] as? Double ?? 0), width: w, height: h)
++		}
+ 		let t = CGAffineTransform(scaleX: target.width / iw, y: target.height / ih).concatenating(CGAffineTransform(translationX: target.minX, y: target.minY))
+ 		let placed = src.clampedToExtent().transformed(by: t).cropped(to: target)
+ 		return clip(placed, r, (op["r"] as? Double) ?? 0)
+--- Resources/prelude.js
++++ Resources/prelude.js
+@@ -90,6 +90,9 @@
+ 		dispatchEvent(ev) { ev.target ??= this; ev.currentTarget = this; for (const l of [...(this.__l?.[ev.type] ?? [])]) { try { typeof l === 'function' ? l.call(this, ev) : l.handleEvent(ev); } catch (e) { console.error(e); } } const h = this['on' + ev.type]; if (typeof h === 'function') h.call(this, ev); return !ev.defaultPrevented; }
+ 	}
+ 	G.EventTarget = EventTarget;
++	for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) {
++		G[key] = EventTarget.prototype[key].bind(G);
++	}
+ 	G.AbortSignal = class extends EventTarget { constructor() { super(); this.aborted = false; this.reason = undefined; this.onabort = null; }
+ 		throwIfAborted() { if (this.aborted) throw this.reason; } static timeout() { return new G.AbortSignal(); } static abort(r) { const s = new G.AbortSignal(); s.aborted = true; s.reason = r; return s; } };
+ 	G.AbortController = class { constructor() { this.signal = new G.AbortSignal(); } abort(reason) { if (this.signal.aborted) return; this.signal.aborted = true; this.signal.reason = reason ?? Object.assign(new Error('This operation was aborted'), {name: 'AbortError'}); this.signal.dispatchEvent(new Event('abort')); } };
+@@ -138,8 +141,9 @@
+ 	G.URL = URL;
+ 	G.__mrBlobs = blobs;
+ 
++	const videoTokens = new WeakMap();
+ 	class Blob {
+-		constructor(parts = [], opts = {}) { this.type = opts.type ?? ''; this._parts = parts; this.size = parts.reduce((n, p) => n + (p.byteLength ?? p.size ?? String(p).length), 0); }
++		constructor(parts = [], opts = {}) { this.type = opts.type ?? ''; this._parts = parts; if (parts.length === 1 && videoTokens.has(parts[0])) this.__video = videoTokens.get(parts[0]); this.size = parts.reduce((n, p) => n + (p.byteLength ?? p.size ?? String(p).length), 0); }
+ 		async text() { return this._parts.map((p) => (typeof p === 'string' ? p : new TextDecoder().decode(p))).join(''); }
+ 		async arrayBuffer() { if (this._path) return b64ToBuffer(N.readBase64(this._path)); return new TextEncoder().encode(await this.text()).buffer; }
+ 		slice() { return this; }
+@@ -350,10 +354,11 @@
+ 	class Headers { constructor(h = {}) { this._h = new Map(Object.entries(h).map(([k, v]) => [k.toLowerCase(), String(v)])); } get(k) { return this._h.get(k.toLowerCase()) ?? null; } has(k) { return this._h.has(k.toLowerCase()); } set(k, v) { this._h.set(k.toLowerCase(), String(v)); } append(k, v) { this.set(k, v); } forEach(f) { for (const [k, v] of this._h) f(v, k, this); } entries() { return this._h.entries(); } [Symbol.iterator]() { return this._h.entries(); } }
+ 	G.Headers = Headers;
+ 	class Response {
++		// Carry an OffthreadVideo frame through new Blob([await response.arrayBuffer()]).
+ 		constructor(body = null, init = {}) { this.status = init.status ?? 200; this.statusText = init.statusText ?? ''; this.ok = this.status >= 200 && this.status < 300; this.headers = new Headers(init.headers ?? {}); this.url = init.url ?? ''; this._path = init._path ?? null; this._body = body; this._blob = init._blob ?? null; this.bodyUsed = false; this.type = 'basic'; this.redirected = false; }
+ 		async text() { if (this._path) return N.readText(this._path) ?? ''; if (this._body instanceof Blob) return this._body.text(); return this._body == null ? '' : typeof this._body === 'string' ? this._body : new TextDecoder().decode(this._body); }
+ 		async json() { return JSON.parse(await this.text()); }
+-		async arrayBuffer() { if (this._path) return b64ToBuffer(N.readBase64(this._path)); if (typeof this._body === 'string') return new TextEncoder().encode(this._body).buffer; return this._body?.buffer ?? this._body ?? new ArrayBuffer(0); }
++		async arrayBuffer() { if (this._blob?.__video) { const buf = new ArrayBuffer(0); videoTokens.set(buf, this._blob.__video); return buf; } if (this._path) return b64ToBuffer(N.readBase64(this._path)); if (typeof this._body === 'string') return new TextEncoder().encode(this._body).buffer; return this._body?.buffer ?? this._body ?? new ArrayBuffer(0); }
+ 		async blob() { if (this._blob) return this._blob; const b = new Blob([], {type: this.headers.get('content-type') ?? ''}); b._path = this._path; b.__src = this.url; return b; }
+ 		async bytes() { return new Uint8Array(await this.arrayBuffer()); }
+ 		clone() { return new Response(this._body, {status: this.status, headers: Object.fromEntries(this.headers._h), url: this.url, _path: this._path, _blob: this._blob}); }

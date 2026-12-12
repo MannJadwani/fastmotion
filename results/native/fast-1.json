@@ -1,0 +1,157 @@
+{
+  "reference": {
+    "file": "previous.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "300.000000",
+      "frames": 9000
+    },
+    "audio": []
+  },
+  "candidate": {
+    "file": "fast-1.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "300.000000",
+      "frames": 9000
+    },
+    "audio": []
+  },
+  "thresholds": {
+    "max_pts_ms": 0.0,
+    "min_ssim": 0.999,
+    "min_frame_ssim": 0.995,
+    "min_psnr": 45.0,
+    "max_audio_rms_db": -60,
+    "max_audio_peak_db": -35
+  },
+  "errors": [],
+  "audio": [],
+  "video": {
+    "frames_compared": 9000,
+    "max_pts_drift_us": 0,
+    "mean_ssim": 0.99974472,
+    "psnr_db": 59.5874,
+    "worst_ssim": {
+      "frame": 169,
+      "ssim": 0.999176,
+      "psnr_db": 53.48,
+      "reference_pts_us": 5633333,
+      "candidate_pts_us": 5633333
+    },
+    "worst_psnr": {
+      "frame": 12,
+      "ssim": 0.999248,
+      "psnr_db": 52.93,
+      "reference_pts_us": 400000,
+      "candidate_pts_us": 400000
+    },
+    "check_frames": [
+      {
+        "frame": 0,
+        "ssim": 1.0,
+        "psnr_db": "inf",
+        "reference_pts_us": 0,
+        "candidate_pts_us": 0
+      },
+      {
+        "frame": 14,
+        "ssim": 0.999368,
+        "psnr_db": 54.01,
+        "reference_pts_us": 466667,
+        "candidate_pts_us": 466667
+      },
+      {
+        "frame": 15,
+        "ssim": 0.999361,
+        "psnr_db": 53.97,
+        "reference_pts_us": 500000,
+        "candidate_pts_us": 500000
+      },
+      {
+        "frame": 149,
+        "ssim": 0.999277,
+        "psnr_db": 55.41,
+        "reference_pts_us": 4966667,
+        "candidate_pts_us": 4966667
+      },
+      {
+        "frame": 150,
+        "ssim": 0.999262,
+        "psnr_db": 54.82,
+        "reference_pts_us": 5000000,
+        "candidate_pts_us": 5000000
+      },
+      {
+        "frame": 499,
+        "ssim": 0.999811,
+        "psnr_db": 61.2,
+        "reference_pts_us": 16633333,
+        "candidate_pts_us": 16633333
+      },
+      {
+        "frame": 500,
+        "ssim": 0.999832,
+        "psnr_db": 61.86,
+        "reference_pts_us": 16666667,
+        "candidate_pts_us": 16666667
+      },
+      {
+        "frame": 899,
+        "ssim": 0.999776,
+        "psnr_db": 60.79,
+        "reference_pts_us": 29966667,
+        "candidate_pts_us": 29966667
+      },
+      {
+        "frame": 900,
+        "ssim": 0.999765,
+        "psnr_db": 60.12,
+        "reference_pts_us": 30000000,
+        "candidate_pts_us": 30000000
+      },
+      {
+        "frame": 4499,
+        "ssim": 0.999771,
+        "psnr_db": 60.27,
+        "reference_pts_us": 149966667,
+        "candidate_pts_us": 149966667
+      },
+      {
+        "frame": 4500,
+        "ssim": 0.999775,
+        "psnr_db": 59.97,
+        "reference_pts_us": 150000000,
+        "candidate_pts_us": 150000000
+      },
+      {
+        "frame": 8999,
+        "ssim": 0.999763,
+        "psnr_db": 60.38,
+        "reference_pts_us": 299966667,
+        "candidate_pts_us": 299966667
+      }
+    ]
+  },
+  "passed": true
+}

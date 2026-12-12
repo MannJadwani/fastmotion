@@ -18,4 +18,18 @@ for bad in '--frames 15-7' '--frames 0-180' '--workers 0' '--bitrate inf' '--pro
     fi
 done
 test "$before" = "$(shasum -a 256 out/range.mp4)"
+check=$(mktemp -d .work/muted-test-XXXXXXXX)
+trap 'rm -rf "$check"' EXIT
+node tools/render.mjs --bundle .work/audio-bundle --mode native --comp AudioCheck \
+    --frames 4-13 --muted --out "$check/muted.mp4" --report "$check/muted.json"
+python3 - "$check" <<'PY'
+import json, subprocess, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+report = json.loads((p/'muted.json').read_text())
+assert report['audio'] == 'muted' and report['gpu']['renderer']
+assert 'muxSeconds' not in report
+streams = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p/'muted.mp4']))['streams']
+assert len(streams) == 1 and streams[0]['codec_type'] == 'video' and int(streams[0]['nb_frames']) == 10
+PY
 echo 'Smoke tests passed'

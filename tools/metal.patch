@@ -1,0 +1,27 @@
+--- Encoder.swift
++++ Encoder.swift
+@@ -107,0 +108,24 @@
++	// Prepare before changing the timeline. If the device cannot map the
++	// output planes, Core Image can still append exactly this frame instead.
++	func appendMetal(keep: [CMSampleBuffer], assets: [[String: Any]],
++	                 prepare: (CVPixelBuffer) -> MTLCommandBuffer?) -> Bool {
++		guard let pool else { return false }
++		Session.checkpoint(frame: count)
++		var output: CVPixelBuffer?
++		guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &output) == kCVReturnSuccess,
++		      let pb = output else { return false }
++		CVBufferSetAttachments(pb, FrameEncoder.colorTags as CFDictionary, .shouldPropagate)
++		guard let commands = prepare(pb) else { return false }
++		addAudio(assets)
++		let p = Pending(pb: pb, i: count, keep: keep)
++		pending.append(p)
++		commands.addCompletedHandler { buffer in
++			if let error = buffer.error { fail("Metal frame \(p.i): \(error)") }
++			p.done.signal()
++		}
++		commands.commit()
++		if pending.count >= inFlight { drain(pending.removeFirst()) }
++		count += 1
++		return true
++	}
++

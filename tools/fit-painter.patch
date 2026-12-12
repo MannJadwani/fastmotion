@@ -1,0 +1,13 @@
+--- Painter.swift
++++ Painter.swift
+@@ -542,3 +542,9 @@
+ 			let s = (op["fit"] as? String) == "contain" ? min(r.width / iw, r.height / ih) : max(r.width / iw, r.height / ih)
+-			target = CGRect(x: r.midX - iw * s / 2, y: r.midY - ih * s / 2, width: iw * s, height: ih * s)
++			if let position = op["objectPosition"] as? MediaPosition {
++				let offset = position.offset(r.width - iw * s, r.height - ih * s)
++				// Core Image measures y from the bottom of the frame.
++				target = CGRect(x: r.minX + offset.x, y: r.maxY - ih * s - offset.y, width: iw * s, height: ih * s)
++			} else {
++				target = CGRect(x: r.midX - iw * s / 2, y: r.midY - ih * s / 2, width: iw * s, height: ih * s)
++			}
+ 		default: break

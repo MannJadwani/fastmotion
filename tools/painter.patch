@@ -1,0 +1,13 @@
+--- Painter.swift
++++ Painter.swift
+@@ -419,0 +420 @@
++	var layerCache: LayerCache?
+@@ -703,0 +705 @@
++		layerCache?.beginFrame()
+@@ -718 +720,2 @@
+-		for op in ops {
++		let skip = layerCache?.backdrop(ops, painter: self, image: &img) ?? 0
++		for op in ops.dropFirst(skip) {
+@@ -739 +742 @@
+-				layer = draw(op)
++				layer = layerCache?.layer(op, painter: self) ?? draw(op)

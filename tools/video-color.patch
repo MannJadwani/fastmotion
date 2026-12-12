@@ -1,0 +1,14 @@
+--- Painter.swift
++++ Painter.swift
+@@ -325,2 +325,3 @@
+ final class VideoSource {
++	let useVideoColor: Bool
+ 	let asset: AVURLAsset, track: AVAssetTrack, fps: Double, hlg: Bool, duration: Double
+@@ -335,2 +336,3 @@
+ 		let fd = track.formatDescriptions.first as! CMFormatDescription
++		useVideoColor = VideoColor.supports(fd)
+ 		let tf = CMFormatDescriptionGetExtension(fd, extensionKey: kCMFormatDescriptionExtension_TransferFunction) as? String
+@@ -529,2 +531,3 @@
+ 			if vs.hlg { cube.inputImage = CIImage(cvPixelBuffer: pb, options: [.colorSpace: NSNull()]); src = cube.outputImage! }
++			else if vs.useVideoColor, let image = VideoColor.image(pb) { src = image }
+ 			else { src = CIImage(cvPixelBuffer: pb, options: [.colorSpace: NSNull()]) } // like Chrome/Remotion: matrix conversion, no color management

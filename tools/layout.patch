@@ -1,0 +1,58 @@
+--- Layout.swift
++++ Layout.swift
+@@ -22 +22,2 @@
+-	let attrs: [String: Any]
++	var attrs: [String: Any]
++	var paintRecord: PaintRecord?
+@@ -88 +89,14 @@
+-	func displayList(_ json: String) -> [[String: Any]] {
++	var state: LayoutState?
++	func repaint() -> [[String: Any]]? {
++		guard let state, !state.usedFallback, let root = state.boxes.first else { return nil }
++		var ops: [[String: Any]] = []
++		paint(root, parent: .identity, ctx: PaintCtx(), ops: &ops)
++		return state.usedFallback ? nil : ops
++	}
++	func displayList(_ json: String, previous: String? = nil) -> [[String: Any]] {
++		if let previous, let state, state.update(from: previous, to: json), let root = state.boxes.first {
++			var ops: [[String: Any]] = []
++			paint(root, parent: .identity, ctx: PaintCtx(), ops: &ops)
++			return ops
++		}
++		state?.clear()
+@@ -94,0 +109 @@
++		state?.start(yroot)
+@@ -96,0 +112 @@
++		if state != nil { return ops }
+@@ -115,0 +132 @@
++		state?.boxes.append(b)
+@@ -536 +553 @@
+-	private func paint(_ b: Box, parent G0: CGAffineTransform, ctx c0: PaintCtx, ops: inout [[String: Any]]) {
++	private func paint(_ b: Box, parent G0: CGAffineTransform, ctx c0: PaintCtx, ops: inout [[String: Any]], refresh: Bool = false) {
+@@ -538,0 +556,11 @@
++		if !refresh, let saved = b.paintRecord, saved.frame == f {
++			state?.reused += 1
++			ops.append(contentsOf: saved.own)
++			for ch in saved.children { paint(ch, parent: saved.transform, ctx: saved.context, ops: &ops) }
++			return
++		}
++		b.paintRecord = nil
++		let first = ops.count
++		func normalizeOwn() {
++			for i in first..<ops.count { ops[i] = NativeFrontEnd.normalize(ops[i]) as! [String: Any] }
++		}
+@@ -570 +598,5 @@
+-			else { rasterize(b, reason: reason, G: G, f: f, c: c, ops: &ops); return }
++			else {
++				rasterize(b, reason: reason, G: G, f: f, c: c, ops: &ops)
++				if let state { state.usedFallback = true; normalizeOwn() }
++				return
++			}
+@@ -661 +693,6 @@
+-		for ch in ordered { paint(ch, parent: G, ctx: cc, ops: &ops) }
++		if state != nil {
++			normalizeOwn()
++			b.paintRecord = PaintRecord(frame: f, own: Array(ops[first...]), children: ordered, transform: G, context: cc)
++		}
++		// Redrawing a parent invalidates inherited opacity, clipping and transforms.
++		for ch in ordered { paint(ch, parent: G, ctx: cc, ops: &ops, refresh: true) }

@@ -1,0 +1,61 @@
+--- Painter.swift
++++ Painter.swift
+@@ -391,19 +391,20 @@
+ // -- Caches -------------------------------------------------------------------
+ /// Cache bounded by bytes and entries. Over a bound it evicts the least recently used entries (down to 80 % of the bounds),
+ /// not everything at once, so a long render with many distinct images, gradients or texts stays within a known size.
+-final class ByteLRU<V> {
+-	private var map: [String: (v: V, cost: Int, used: Int)] = [:]
++typealias ByteLRU<V> = KeyLRU<String, V>
++final class KeyLRU<Key: Hashable, V> {
++	private var map: [Key: (v: V, cost: Int, used: Int)] = [:]
+ 	private var tick = 0
+ 	private(set) var bytes = 0
+ 	let maxBytes: Int, maxCount: Int
+ 	var onEvict: ((V) -> Void)?
+ 	init(maxBytes: Int, maxCount: Int) { self.maxBytes = maxBytes; self.maxCount = maxCount }
+ 	var count: Int { map.count }
+-	func get(_ k: String) -> V? {
++	func get(_ k: Key) -> V? {
+ 		guard let e = map[k] else { return nil }
+ 		tick += 1; map[k]!.used = tick; return e.v
+ 	}
+-	func set(_ k: String, _ v: V, cost: Int) {
++	func set(_ k: Key, _ v: V, cost: Int) {
+ 		tick += 1
+ 		if let old = map.updateValue((v, cost, tick), forKey: k) { bytes -= old.cost }
+ 		bytes += cost
+@@ -725,7 +726,10 @@
+ 	/// Position and opacity are not part of the key; sub-pixel position is rounded to 1/4 pixel.
+ 	/// Persisting costs a synchronous GPU render, so only looks that are expensive to build (shadow, gradient, border, filter)
+ 	/// are sprites; a plain fill / rounded rect is drawn directly (e.g. waveform bars whose height changes every frame).
+-	private let sprites = ByteLRU<CIImage>(maxBytes: 192 << 20, maxCount: 2000)
++	// Most animated shadows change every frame. Keep a bounded set of
++	// recently seen styles and pay for a GPU upload only on the second use.
++	private let seenSprites = KeyLRU<LayerCache.SpriteKey, Bool>(maxBytes: 1000, maxCount: 1000)
++	private let sprites = KeyLRU<LayerCache.SpriteKey, CIImage>(maxBytes: 192 << 20, maxCount: 2000)
+ 	func sprite(_ op: [String: Any]) -> CIImage? {
+ 		guard (op["t"] as? String) == "r", let b = op["b"] as? [Double], b[2] * b[3] <= 320 * 320,
+ 			op["sh"] != nil || op["gi"] != nil || op["br"] != nil || op["fl"] != nil else { return nil }
+@@ -734,14 +738,18 @@
+ 		let q = { (v: Double) in (v * 4).rounded() / 4 } // size is quantized to 1/4 pixel too (so growing/shrinking particles don't flood the cache)
+ 		var local = op; local["b"] = [fx, fy, q(b[2]), q(b[3])]; local["c"] = []; local["o"] = 1
+ 		if let r = op["r"] as? Double { local["r"] = q(r) }
+-		var key = ""
+-		for k in ["b", "r", "bg", "gi", "sh", "br", "fl", "ellipse"] { if let v = local[k] { key += "\(k)=\(v);" } }
++		let key = LayerCache.SpriteKey(local)
+ 		let img = sprites.get(key) ?? {
+ 			var i = box(local)
+ 			if let fl = op["fl"] as? [String] { i = applyFilters(i, fl) }
+ 			// the local box lives in H-based coordinates: (0, H-...); pin it with a margin for overflowing blur/shadow
+ 			let e = i.extent.insetBy(dx: -2, dy: -2).integral
+-			let s = persistent(i.cropped(to: e))
++			let cropped = i.cropped(to: e)
++			guard seenSprites.get(key) != nil else {
++				seenSprites.set(key, true, cost: 1)
++				return cropped
++			}
++			let s = persistent(cropped)
+ 			sprites.set(key, s, cost: cost(s)); return s
+ 		}()
+ 		return img.transformed(by: CGAffineTransform(translationX: ix, y: -iy))

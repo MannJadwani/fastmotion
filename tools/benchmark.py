@@ -2,6 +2,8 @@
 """Time whole render processes, including startup and finalizing the MP4."""
 import argparse
 import json
+import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -40,6 +42,33 @@ def render(engine, bundle, comp, output, workers):
               "composition": comp, "seconds": seconds, "frames": expected[0],
               "frames_per_second": expected[0] / seconds, "bytes": output.stat().st_size,
               "video_bps": int(video["bit_rate"])}
+    if engine != "baseline":
+        result["cache"] = os.getenv("FASTMOTION_CACHE", "all")
+        if engine == "x264":
+            result["x264"] = os.getenv("FASTMOTION_X264", "fast")
+        result["native"] = os.getenv("FASTMOTION_NATIVE", "auto")
+        result["metal"] = os.getenv("FASTMOTION_METAL", "auto")
+        report = log.read_text()
+        for name, pattern, parser in [
+            ("native_frames", r"Native frames: ([0-9]+)", int),
+            ("react_frames", r"React frames: ([0-9]+)", int),
+            ("metal_frames", r"Direct Metal frames: ([0-9]+)", int),
+            ("held_frames", r"Held frames: ([0-9]+)", int),
+            ("vector_layers", r"Metal vectors: ([0-9]+)", int),
+            ("filter_groups", r"Filter groups: ([0-9]+)", int),
+            ("webkit_loads", r"WebKit loads: ([0-9]+)", int),
+            ("webkit_snapshots", r"Snapshots: ([0-9]+)", int),
+            ("static_textures", r"Static textures built: ([0-9]+)", int),
+            ("layout_seconds", r"Layout ([0-9.]+) s", float),
+            ("incremental_layouts", r"Incremental layouts: ([0-9]+)", int),
+            ("rebuilds", r"Rebuilds: ([0-9]+)", int),
+            ("reused_boxes", r"Reused boxes: ([0-9]+)", int),
+            ("gpu_hits", r"GPU hits: ([0-9]+)", int),
+            ("gpu_cache_bytes_at_finish", r"Bytes: ([0-9]+)", int),
+        ]:
+            match = re.search(pattern, report)
+            if match:
+                result[name] = parser(match[1])
     (logs / (output.stem + ".timing.json")).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result), flush=True)
 

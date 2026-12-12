@@ -1,3 +1,4 @@
+import {writePlans} from './compile.mjs';
 import {createRequire} from 'node:module';
 import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, rename, rm} from 'node:fs/promises';
@@ -21,12 +22,15 @@ const temp = await mkdtemp(destination + '.tmp-');
 try {
   await bundle({
     rootDir: project, entryPoint, outDir: temp, enableCaching: true,
-    publicDir: resolve(project, 'public'), symlinkPublicDir: true,
+    ...(existsSync(resolve(project, 'public'))
+      ? {publicDir: resolve(project, 'public'), symlinkPublicDir: true}
+      : {publicDir: null}),
     webpackOverride(config) {
       const alias = {...config.resolve?.alias, 'react-dom$': shim, 'react-dom/client$': shim};
       return {...config, resolve: {...config.resolve, alias}};
     },
   });
+  writePlans(require, entryPoint, temp);
   await rename(temp, destination);
   console.log(destination);
 } finally {

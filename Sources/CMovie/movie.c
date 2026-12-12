@@ -3,6 +3,7 @@
 #include <libavformat/avformat.h>
 #include <libavutil/opt.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct Movie {
     AVFormatContext *output;
@@ -22,7 +23,7 @@ void movie_free(Movie *m) {
     free(m);
 }
 
-Movie *movie_open(const char *path, int width, int height, int fps, int bitrate) {
+Movie *movie_open(const char *path, int width, int height, int fps, int bitrate, int threads) {
     av_log_set_level(AV_LOG_WARNING);
     const AVCodec *x264 = avcodec_find_encoder_by_name("libx264");
     if (!x264 || width % 2 || height % 2) return NULL;
@@ -46,9 +47,14 @@ Movie *movie_open(const char *path, int width, int height, int fps, int bitrate)
     c->color_trc = AVCOL_TRC_BT709;
     c->gop_size = fps * 8;
     c->bit_rate = bitrate;
-    c->thread_count = 6;
+    // The fast path skips B-frame lookahead and uses CAVLC entropy coding.
+    // The classic path retains the original x264 preset and thread count.
+    const char *mode = getenv("FASTMOTION_X264");
+    int classic = mode && strcmp(mode, "classic") == 0;
+    c->thread_count = classic ? 6 : threads;
     c->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
     if (av_opt_set(c->priv_data, "preset", "superfast", 0) < 0 ||
+        (!classic && av_opt_set(c->priv_data, "x264-params", "bframes=0:cabac=0", 0) < 0) ||
         avcodec_open2(c, x264, NULL) < 0) goto error;
     m->stream->time_base = c->time_base;
     m->stream->avg_frame_rate = c->framerate;

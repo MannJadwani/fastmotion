@@ -1,0 +1,293 @@
+--- Text.swift
++++ Text.swift
+@@ -18,1 +18,1 @@
+-	struct PlacedRun { let text: String; let style: Computed; let x: Double; let width: Double; let ascent: Double; let descent: Double }
++	struct PlacedRun { let offset: Int; let text: String; let style: Computed; let x: Double; let width: Double; let ascent: Double; let descent: Double }
+@@ -26,1 +26,3 @@
+-	private var forcedBreaks = Set<Int>() // UTF-16 offsets where a <br> or preserved newline forces a break
++	private(set) var decorations: [InlineDecoration] = []
++	private var inlineX: [Double] = []
++	private var forcedBreaks = Set<Int>() // UTF-16 offsets where a <br> or preserved newline forces a break
+@@ -55,1 +57,1 @@
+-			let deco = ["backgroundColor", "background", "padding", "paddingLeft", "paddingRight", "border", "borderRadius", "boxShadow"].filter { b[$0] != nil }
++			let deco = ["border", "boxShadow", "backgroundImage"].filter { b[$0] != nil }
+@@ -57,1 +59,12 @@
+-			for c in b.children { walk(c) }
++			// Preserve the boundaries of a decorated span even when the text styles
++			// on either side are identical. Insert the outer background first.
++			if b !== owner, let d = InlineDecoration(b, at: utf16.count + pending.utf16.count, context: ctx) {
++				commit()
++				let index = decorations.count
++				decorations.append(d)
++				for c in b.children { walk(c) }
++				commit()
++				decorations[index].end = utf16.count
++			} else {
++				for c in b.children { walk(c) }
++			}
+@@ -85,1 +98,6 @@
+-		pieces = pieces.flatMap(fallbackSplit)
++		// A trailing space can be a separate run. Measuring an empty run would
++		// bypass web font selection and incorrectly report a missing family.
++		if pieces.last?.text.isEmpty == true { pieces.removeLast() }
++		for i in decorations.indices { decorations[i].end = min(decorations[i].end, utf16.count) }
++		decorations.removeAll { $0.start >= $0.end }
++		pieces = pieces.flatMap(fallbackSplit)
+@@ -92,1 +110,4 @@
+-		}
++		}
++		if !decorations.isEmpty, strut.direction == "ltr" {
++			inlineX = Paragraph.inlineOffsets(full, decorations, breaks: forcedBreaks)
++		}
+@@ -160,1 +181,1 @@
+-			&& a.letterSpacing == b.letterSpacing && a.textShadow == b.textShadow && a.visible == b.visible && a.whiteSpace == b.whiteSpace
++			&& a.letterSpacing == b.letterSpacing && a.lineHeight == b.lineHeight && a.stroke == b.stroke && a.textShadow == b.textShadow && a.visible == b.visible && a.whiteSpace == b.whiteSpace
+@@ -164,1 +185,5 @@
+-	private func width(_ a: Int, _ b: Int) -> Double {
++	private func edgeWidth(_ a: Int, _ b: Int, includeOpening: Bool = false) -> Double {
++		decorations.reduce(0) { $0 + $1.advance(from: a, to: b, includeOpening: includeOpening) }
++	}
++
++	private func width(_ a: Int, _ b: Int) -> Double {
+@@ -166,1 +191,6 @@
+-		let line = CTTypesetterCreateLine(ts, CFRange(location: a, length: b - a))
++		if !inlineX.isEmpty {
++			var end = b
++			while end > a, utf16[end - 1] == 32 { end -= 1 }
++			return inlineX[end] - inlineX[a] + edgeWidth(a, b)
++		}
++		let line = CTTypesetterCreateLine(ts, CFRange(location: a, length: b - a))
+@@ -167,1 +197,1 @@
+-		return CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
++		return CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line) + edgeWidth(a, b)
+@@ -247,1 +277,10 @@
+-	private lazy var strutFont: CTFont = primaries.first ?? fonts.font(strut.fontFamily, strut.fontWeight, strut.fontSize)
++	// The first child may use an entirely different font or size. Reuse its
++	// metrics only when it has the same face as the paragraph's root.
++	private lazy var strutMetrics: (Double, Double) = {
++		if let first = pieces.first?.style, let font = primaries.first,
++		   first.fontFamily == strut.fontFamily, first.fontWeight == strut.fontWeight,
++		   first.fontSize == strut.fontSize, first.italic == strut.italic {
++			return Paragraph.split(Paragraph.metrics(font, strut))
++		}
++		return Paragraph.strut(strut, fonts)
++	}()
+@@ -253,1 +292,0 @@
+-		let sm = metrics(strutFont, strut)
+@@ -255,1 +293,1 @@
+-		var (maxAbove, maxBelow) = split(sm)
++		var (maxAbove, maxBelow) = strutMetrics
+@@ -259,1 +297,3 @@
+-		let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
++		let lineWidth = inlineX.isEmpty
++			? CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
++			: inlineX[trimEnd] - inlineX[a]
+@@ -286,1 +326,8 @@
+-			var x0 = Double(CTLineGetOffsetForStringIndex(line, i, nil)), x1 = segEnd >= trimEnd ? lineWidth : Double(CTLineGetOffsetForStringIndex(line, segEnd, nil))
++			// Core Text's caret between runs sits halfway through the
++			// preceding letter spacing. Use the same origin for split fragments.
++			func caret(_ position: Int) -> Double {
++				if position >= trimEnd { return lineWidth }
++				if inlineX.isEmpty { return Double(CTLineGetOffsetForStringIndex(line, position, nil)) }
++				return position == a ? 0 : inlineX[position] - inlineX[a] - style(at: position - 1).letterSpacing / 2
++			}
++			var x0 = caret(i), x1 = caret(segEnd)
+@@ -290,1 +337,2 @@
+-			runs.append(PlacedRun(text: ns.substring(with: NSRange(location: i, length: segEnd - i)), style: st, x: single ? 0 : min(x0, x1), width: single ? lineWidth : abs(x1 - x0), ascent: m.a, descent: m.d))
++			let offset = edgeWidth(a, i, includeOpening: true)
++			runs.append(PlacedRun(offset: i, text: ns.substring(with: NSRange(location: i, length: segEnd - i)), style: st, x: offset + (single ? 0 : min(x0, x1)), width: single ? lineWidth : abs(x1 - x0), ascent: m.a, descent: m.d))
+@@ -293,1 +341,1 @@
+-		return Line(width: lineWidth, height: maxAbove + maxBelow, baseline: maxAbove, runs: runs, start: a, end: trimEnd, last: last)
++		return Line(width: lineWidth + edgeWidth(a, b), height: maxAbove + maxBelow, baseline: maxAbove, runs: runs, start: a, end: trimEnd, last: last)
+@@ -328,1 +376,4 @@
+-		func offset(_ k: Int) -> Double { k >= line.end ? line.width : Double(CTLineGetOffsetForStringIndex(ct, k, nil)) }
++		func offset(_ k: Int) -> Double {
++			if !inlineX.isEmpty { return inlineX[k] - inlineX[line.start] }
++			return k >= line.end ? line.width - edgeWidth(line.start, line.end) : Double(CTLineGetOffsetForStringIndex(ct, k, nil))
++		}
+@@ -343,1 +394,2 @@
+-			runs.append(PlacedRun(text: ns.substring(with: NSRange(location: i, length: j - i)), style: st, x: x + shift, width: abs(x1 - x0), ascent: m.a, descent: m.d))
++			let inset = edgeWidth(line.start, i, includeOpening: true)
++			runs.append(PlacedRun(offset: i, text: ns.substring(with: NSRange(location: i, length: j - i)), style: st, x: x + shift + inset, width: abs(x1 - x0), ascent: m.a, descent: m.d))
+--- Layout.swift
++++ Layout.swift
+@@ -54,1 +54,2 @@
+-	var textTransform = "none"
++	var stroke = TextStroke()
++	var textTransform = "none"
+@@ -58,1 +59,1 @@
+-	enum LineHeight { case normal, px(Double), factor(Double) }
++	enum LineHeight: Equatable { case normal, px(Double), factor(Double) }
+@@ -187,1 +188,2 @@
+-		for k in ["textDecoration", "textDecorationLine", "WebkitTextStroke", "textStroke", "WebkitBackgroundClip", "backgroundClip", "columnCount"] where b[k] != nil && b[k] != "none" && b[k] != "initial" {
++		c.stroke.cascade(b, ex)
++		for k in ["textDecoration", "textDecorationLine", "WebkitBackgroundClip", "backgroundClip", "columnCount"] where b[k] != nil && b[k] != "none" && b[k] != "initial" {
+@@ -250,1 +252,3 @@
+-		// mixed block + inline content: wrap inline runs in anonymous blocks
++		if b.display == "block", kids.contains(where: { $0.display == "inline-block" || $0.display == "inline-flex" }),
++		   layoutInlineBlocks(b, n, kids) { return n }
++		// mixed block + inline content: wrap inline runs in anonymous blocks
+@@ -295,1 +299,51 @@
+-	}
++	}
++
++	// A sequence of inline-block words is one wrapping line context. Keep
++	// the original parent for transforms, stacking and positioned siblings.
++	private func layoutInlineBlocks(_ b: Box, _ n: YGNodeRef, _ kids: [Box]) -> Bool {
++		var children = [Box](), flow = [Box]()
++		var spaces = 0, pendingSpace = false
++		for child in kids {
++			if child.display == "none" || ["absolute", "fixed"].contains(child["position"] ?? "") {
++				children.append(child)
++				continue
++			}
++			if let text = child.text, ["normal", "nowrap"].contains(b.cs.whiteSpace),
++			   text.allSatisfy({ " \t\r\n\u{0C}".contains($0) }) {
++				pendingSpace = !flow.isEmpty
++				continue
++			}
++			guard ["inline-block", "inline-flex"].contains(child.display),
++			      child.markup == nil, child.tag != "img", child.tag != "video" else { return false }
++			if pendingSpace { spaces += 1; pendingSpace = false }
++			flow.append(child)
++			children.append(child)
++		}
++		// A column gap collapses at a line break, as a space should. Use the
++		// existing fallback for mixed text or irregular space separators.
++		guard !flow.isEmpty, spaces == 0 || spaces == flow.count - 1 else { return false }
++		let style = b.cs
++		if spaces > 0 {
++			let (space, _) = fonts.attributed(" ", style.fontFamily, style.fontWeight, style.fontSize,
++			                                 style.italic, cgColor(style.color), style.letterSpacing)
++			let width = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(space), nil, nil, nil)
++			YGNodeStyleSetGap(n, .column, Float(max(0, width + style.wordSpacing)))
++		}
++		let rtl = style.direction == "rtl"
++		let align = style.textAlign
++		let right = ["right", "-webkit-right"].contains(align) || (rtl ? align == "start" : align == "end")
++		let center = ["center", "-webkit-center"].contains(align)
++		YGNodeStyleSetFlexDirection(n, rtl ? .rowReverse : .row)
++		YGNodeStyleSetFlexWrap(n, ["nowrap", "pre"].contains(style.whiteSpace) ? .noWrap : .wrap)
++		YGNodeStyleSetAlignItems(n, .baseline)
++		YGNodeStyleSetAlignContent(n, .flexStart)
++		YGNodeStyleSetJustifyContent(n, center ? .center : (right != rtl ? .flexEnd : .flexStart))
++		for child in flow { child.display = child.display == "inline-flex" ? "flex" : "block" }
++		for (i, child) in children.enumerated() {
++			let node = yoga(child, parentDisplay: b.display)
++			if child.paragraph != nil { YGNodeSetBaselineFunc(node, inlineBaseline) }
++			YGNodeInsertChild(n, node, i)
++		}
++		b.children = children
++		return true
++	}
+@@ -546,1 +600,1 @@
+-	struct PaintCtx { var o = 1.0; var clip: [[Double]] = []; var fl: [String] = []; var bm: String? = nil; var visible = true }
++	struct PaintCtx { var textOffsetY: Double?; var o = 1.0; var clip: [[Double]] = []; var fl: [String] = []; var bm: String? = nil; var visible = true }
+@@ -569,1 +623,2 @@
+-		c.visible = b.cs.visible
++		c.textOffsetY = c0.textOffsetY.map { $0 + f.minY }
++		c.visible = b.cs.visible
+@@ -581,1 +636,2 @@
+-		}
++			c.textOffsetY = 0
++		}
+@@ -712,1 +768,14 @@
+-		let pos = b["position"] ?? "static"
++		// The anonymous paragraph is a layout convenience. Preserve the
++		// stacking level of positioned inline content so an earlier absolute
++		// background cannot cover the text. Leave mixed levels unchanged.
++		if b.tag == "#anon" {
++			var level: Double?
++			for child in b.children {
++				if let text = child.text, text.allSatisfy(\.isWhitespace) { continue }
++				let key = stackKey(child)
++				if let level, key != level { return 0 }
++				level = key
++			}
++			return level ?? 0
++		}
++		let pos = b["position"] ?? "static"
+@@ -759,1 +828,13 @@
+-			for run in runs where !run.text.isEmpty && run.style.visible {
++			for d in p.decorations {
++				guard let bg = d.color, let box = d.bounds(runs, in: line) else { continue }
++				let local = box.offsetBy(dx: x0, dy: y + line.baseline)
++				let side = min(local.width, local.height)
++				let radius = min(side / 2, max(0, CSS.resolve(d.radius, side) ?? 0))
++				var op: [String: Any] = ["t": "r", "bg": bg, "r": radius * k, "o": c.o, "c": c.clip]
++				if rot { placeRot(&op, local, G) } else { let q = local.applying(G); op["b"] = [q.minX, q.minY, q.width, q.height] }
++				if !c.fl.isEmpty { op["fl"] = c.fl }
++				if let bm = c.bm { op["bm"] = bm }
++				ops.append(op)
++			}
++			// A collapsed inter-word space contributes width but has no ink.
++			for run in runs where !run.text.isEmpty && run.text != " " && run.style.visible {
+@@ -763,1 +844,6 @@
+-				if let ts = CSS.shadows(s.textShadow, CSS.Ctx(fontSize: s.fontSize, vw: W, vh: H), current: CSS.computed(s.color)) { op["ts"] = ts.map { var d = $0; for key in ["x", "y", "b"] { d[key] = (d[key] as! Double) * k }; return d } }
++				if s.stroke.width > 0 {
++					op["sw"] = s.stroke.width * k
++					op["sc"] = s.stroke.color ?? CSS.computed(s.color)
++					if s.stroke.behind { op["so"] = "stroke" }
++				}
++				if let ts = CSS.shadows(s.textShadow, CSS.Ctx(fontSize: s.fontSize, vw: W, vh: H), current: CSS.computed(s.color)) { op["ts"] = ts.map { var d = $0; for key in ["x", "y", "b"] { d[key] = (d[key] as! Double) * k }; return d } }
+@@ -764,2 +850,16 @@
+-				if rot { op["fs"] = s.fontSize; op["ls"] = s.letterSpacing }
+-				if rot { placeRot(&op, local, G) } else { let q = local.applying(G); op["b"] = [q.minX, q.minY, q.width, q.height] }
++				if rot {
++					op["fs"] = s.fontSize; op["ls"] = s.letterSpacing
++					placeRot(&op, local, G)
++				} else {
++					let q = local.applying(G)
++					var top = q.minY
++					if let offset = c.textOffsetY, G.d > 0 {
++						// Snap in the innermost transformed coordinate system,
++						// then transform the common line baseline as a unit.
++						let baseline = (offset + y + line.baseline).rounded() - offset
++						let ascent = run.ascent * G.d
++						top = G.ty + G.d * baseline - ascent
++						op["asc"] = ascent
++					}
++					op["b"] = [q.minX, top, q.width, q.height]
++				}
+@@ -812,1 +912,10 @@
+-private let measureParagraph: YGMeasureFunc = { node, width, wMode, _, _ in
++private let inlineBaseline: YGBaselineFunc = { node, width, height in
++	let b = Unmanaged<Box>.fromOpaque(YGNodeGetContext(node)!).takeUnretainedValue()
++	guard let p = b.paragraph else { return height }
++	func edge(_ side: YGEdge) -> Float { YGNodeLayoutGetPadding(node, side) + YGNodeLayoutGetBorder(node, side) }
++	let lines = p.layout(width: Double(max(0, width - edge(.left) - edge(.right))))
++	guard let last = lines.last else { return height }
++	return edge(.top) + Float(lines.dropLast().reduce(0) { $0 + $1.height } + last.baseline)
++}
++
++private let measureParagraph: YGMeasureFunc = { node, width, wMode, _, _ in
+--- Painter.swift
++++ Painter.swift
+@@ -579,2 +579,5 @@
+-		let pad = Int(max(12, ((op["fs"] as? Double) ?? 16) * 0.8)) // don't clip diacritics / overflowing glyphs
+-		let key = "\(s)|\(op["ff"] ?? "")|\(op["fw"] ?? "")|\(op["fs"] ?? "")|\(op["col"] ?? "")|\(ls)|\(Int(fx * 8))|\(Int(fy * 8))|\(Int(b[3]))"
++		let stroke = TextStroke(op)
++		let baseline = (op["asc"] as? Double).map { (fy + $0).rounded() }
++		let size = op["fs"] as? Double ?? 16
++		let pad = Int(max(12, size * 0.8) + min(512, (stroke?.width ?? 0) / 2).rounded(.up)) // don't clip diacritics / overflowing glyphs
++		let key = "\(s)|\(op["ff"] ?? "")|\(op["fw"] ?? "")|\(op["fs"] ?? "")|\(op["col"] ?? "")|\(ls)|\(Int(fx * 8))|\(Int(fy * 8))|\(Int(b[3]))|\(op["fi"] ?? 0)|\(stroke?.width ?? 0)|\(stroke?.color ?? "")|\(stroke?.behind ?? false)|\(baseline ?? -1)"
+@@ -588,1 +591,3 @@
+-			let base = Double(pad) + fy + chromeAscent(font, b[3])
++			// Core Graphics otherwise rounds down in its bottom-up coordinate
++			// system. Snap the baseline in top-down CSS coordinates first.
++			let base = Double(pad) + (baseline ?? (fy + chromeAscent(font, b[3])).rounded())
+@@ -590,1 +595,13 @@
+-			CTLineDraw(line, c)
++			if let stroke, size > 0, let color = cssColor(stroke.color), color.a > 0 {
++				// Core Text takes a percentage of the font size. A negative value
++				// draws fill then stroke. For paint-order: stroke fill, paint twice.
++				let styled = NSMutableAttributedString(attributedString: attrText)
++				let percent = 100 * stroke.width / size
++				styled.addAttributes([
++					NSAttributedString.Key(kCTStrokeColorAttributeName as String): cgColor(color),
++					NSAttributedString.Key(kCTStrokeWidthAttributeName as String): stroke.behind ? percent : -percent
++				], range: NSRange(location: 0, length: styled.length))
++				let origin = c.textPosition
++				CTLineDraw(CTLineCreateWithAttributedString(styled), c)
++				if stroke.behind { c.textPosition = origin; CTLineDraw(line, c) }
++			} else { CTLineDraw(line, c) }

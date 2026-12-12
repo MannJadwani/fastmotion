@@ -115,3 +115,5 @@ mod tests {
         assert!(MADE.load(SeqCst) <= 11 + 4 * (PREFETCH + 1));
     }
 }
+mod animation;
+mod scene;

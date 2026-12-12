@@ -1,0 +1,8 @@
+--- Layout.swift
++++ Layout.swift
+@@ -682,2 +682,5 @@
+ 				var io: [String: Any] = ["t": "i", "fit": b["objectFit"] ?? "fill", "r": radius(b, f, k)]
++				if let value = b["objectPosition"] {
++					io["objectPosition"] = MediaPosition(value, cx, sx: rot ? 1 : abs(G.a), sy: k)
++				}
+ 				if let v = b.attrs["video"] as? String { io["v"] = ["src": v, "time": (b.attrs["time"] as? Double) ?? 0] } else if let s = b.attrs["src"] as? String { io["src"] = s }

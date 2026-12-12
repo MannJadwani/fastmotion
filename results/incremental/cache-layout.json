@@ -1,0 +1,72 @@
+{
+  "reference": {
+    "file": "cache-off.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 960,
+      "height": 540,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "4.000000",
+      "frames": 120
+    },
+    "audio": []
+  },
+  "candidate": {
+    "file": "cache-layout.mp4",
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 960,
+      "height": 540,
+      "pix_fmt": "yuv420p",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "avg_frame_rate": "30/1",
+      "start_time": "0.000000",
+      "duration": "4.000000",
+      "frames": 120
+    },
+    "audio": []
+  },
+  "thresholds": {
+    "max_pts_ms": 0.0,
+    "min_ssim": 1.0,
+    "min_frame_ssim": 1.0,
+    "min_psnr": 100.0,
+    "max_audio_rms_db": -60,
+    "max_audio_peak_db": -35
+  },
+  "errors": [],
+  "audio": [],
+  "video": {
+    "frames_compared": 120,
+    "max_pts_drift_us": 0,
+    "mean_ssim": 1.0,
+    "psnr_db": "inf",
+    "worst_ssim": {
+      "frame": 0,
+      "ssim": 1.0,
+      "psnr_db": "inf",
+      "reference_pts_us": 0,
+      "candidate_pts_us": 0
+    },
+    "worst_psnr": {
+      "frame": 0,
+      "ssim": 1.0,
+      "psnr_db": "inf",
+      "reference_pts_us": 0,
+      "candidate_pts_us": 0
+    },
+    "check_frames": []
+  },
+  "passed": true
+}

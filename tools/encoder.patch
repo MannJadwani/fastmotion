@@ -14,6 +14,9 @@
 +	private let encodeQueue = DispatchQueue(label: "software-h264", qos: .userInitiated)
 +	private let slots = DispatchSemaphore(value: 4)
 +	deinit { if let movie { movie_free(movie) } }
+@@ -38 +44 @@
+-	init(ctx: CIContext, width: Int, height: Int, fps: Int, out: URL, codec: String = "h264", bitrate: String? = nil, inFlight: Int = 6) throws {
++	init(ctx: CIContext, width: Int, height: Int, fps: Int, out: URL, codec: String = "h264", bitrate: String? = nil, inFlight: Int = 6, encoderThreads: Int = 8) throws {
 @@ -45,0 +52,14 @@
 +		if codec == "x264" {
 +			let attrs: [String: Any] = [
@@ -22,7 +25,7 @@
 +				kCVPixelBufferMetalCompatibilityKey as String: true, kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any]
 +			]
 +			guard CVPixelBufferPoolCreate(nil, nil, attrs as CFDictionary, &pool) == kCVReturnSuccess,
-+			      let m = movie_open(tmpVideo.path, Int32(width), Int32(height), Int32(fps), Int32(bps)) else {
++			      let m = movie_open(tmpVideo.path, Int32(width), Int32(height), Int32(fps), Int32(bps), Int32(encoderThreads)) else {
 +				throw RenderError("Cannot start libx264. Check FFmpeg support and even frame dimensions.")
 +			}
 +			movie = m
