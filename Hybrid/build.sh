@@ -9,6 +9,6 @@ trap 'rm -rf "$work"' EXIT
 clang -O3 -DFM_TURBOJPEG -ISources/CMovie/include -I"$jpeg/include" -c Sources/CMovie/jpeg.c -o "$work/jpeg.o"
 clang -O3 -ISources/CMovie/include -I"$png/include" -c Hybrid/png.c -o "$work/png.o"
 swiftc -swift-version 5 -O -whole-module-optimization -Xcc -ISources/CMovie/include \
-    -import-objc-header Hybrid/bridge.h Sources/VideoColor.swift Hybrid/main.swift \
-    "$work/jpeg.o" "$work/png.o" -L"$jpeg/lib" -lturbojpeg -L"$png/lib" -lpng -o "$work/hybrid"
+    -import-objc-header Hybrid/bridge.h Sources/VideoColor.swift Hybrid/MoviePool.swift Hybrid/SampleQueue.swift Hybrid/GraphicsPool.swift Hybrid/main.swift \
+    "$work/jpeg.o" "$work/png.o" -L"$jpeg/lib" -lturbojpeg -L"$png/lib" -lpng -lz -o "$work/hybrid"
 mv "$work/hybrid" .build/hybrid

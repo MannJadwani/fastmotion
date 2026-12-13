@@ -1,0 +1,207 @@
+{
+  "project": "https://github.com/cahitatlas/metalreel/tree/30c376c2e1256a4059354684c1128a7e7d4596a7/examples",
+  "hardware": "Apple M4 Pro, 14 cores, 48 GiB, macOS 26.6",
+  "software": {
+    "node": "22.24.0",
+    "remotion": "4.0.539",
+    "headless_shell": "157.0.8080.0",
+    "capture": "Remotion shared memory",
+    "encoder": "libx264 medium CRF 18",
+    "remotion_workers": 7,
+    "fastmotion_workers": 6
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "audio_tracks": 0
+  },
+  "method": "Three interleaved fresh exports per clip per command after warm-up. Wall time includes process startup and exit, bundling or evaluation, capture and final MP4. CLI baseline uses npx remotion render. FastMotion uses node tools/hybrid.mjs --scene. No saved pictures. Quality checks ran separately.",
+  "quality_limits": {
+    "max_pts_ms": 0.0,
+    "min_ssim": 0.995,
+    "min_frame_ssim": 0.97,
+    "min_psnr": 35.0,
+    "max_audio_rms_db": -60,
+    "max_audio_peak_db": -35
+  },
+  "cases": [
+    {
+      "composition": "TalkingHead",
+      "frames": 480,
+      "source_sha256": "a24a1523a0b36bb80a7ccc1b2f21a1fa4dc578261bfdba013403b31887cba077",
+      "trials": {
+        "remotion": {
+          "wall_seconds": [
+            14.17754,
+            14.23638,
+            13.825095
+          ],
+          "median_seconds": 14.17754,
+          "bytes": 24495624,
+          "speedup": 1.0
+        },
+        "software": {
+          "wall_seconds": [
+            7.71133,
+            7.636292,
+            7.696163
+          ],
+          "median_seconds": 7.696163,
+          "bytes": 24495574,
+          "speedup": 1.8422
+        },
+        "videotoolbox": {
+          "wall_seconds": [
+            7.555614,
+            7.587344,
+            7.557219
+          ],
+          "median_seconds": 7.557219,
+          "bytes": 24495574,
+          "speedup": 1.876
+        }
+      },
+      "camera_samples": 383,
+      "graphics_runs": 159,
+      "h264_sha256_all_exports": "72e2f891fe412e8a474439ea9c19cc61d03d569e5b60abe78eda9030283d577e",
+      "quality": {
+        "mean_ssim": 1,
+        "worst_ssim": 1,
+        "psnr_db": "inf",
+        "max_pts_drift_us": 0,
+        "audio_tracks": 0
+      }
+    },
+    {
+      "composition": "VerticalClip",
+      "frames": 300,
+      "source_sha256": "aeb63124ecfd860b8cd8064abfc6905f4c92aca87e525f858a582b6572962825",
+      "trials": {
+        "remotion": {
+          "wall_seconds": [
+            11.693968,
+            8.914249,
+            8.955057
+          ],
+          "median_seconds": 8.955057,
+          "bytes": 11121634,
+          "speedup": 1.0
+        },
+        "software": {
+          "wall_seconds": [
+            4.628728,
+            4.427012,
+            4.360828
+          ],
+          "median_seconds": 4.427012,
+          "bytes": 11121584,
+          "speedup": 2.0228
+        },
+        "videotoolbox": {
+          "wall_seconds": [
+            4.37048,
+            4.426132,
+            4.209607
+          ],
+          "median_seconds": 4.37048,
+          "bytes": 11121584,
+          "speedup": 2.049
+        }
+      },
+      "camera_samples": 240,
+      "graphics_runs": 300,
+      "h264_sha256_all_exports": "adac45199efa13daacc281292a4b9646bc0b73fa35596c1a5487cafc51bed1f9",
+      "quality": {
+        "mean_ssim": 1,
+        "worst_ssim": 1,
+        "psnr_db": "inf",
+        "max_pts_drift_us": 0,
+        "audio_tracks": 0
+      }
+    }
+  ],
+  "sum_of_clip_medians_seconds": {
+    "remotion": 23.132597,
+    "software": 12.123175,
+    "videotoolbox": 11.927699
+  },
+  "combined_speedup": 1.9394,
+  "combined_percent_time_saved": 48.438,
+  "additional_single_trials": {
+    "TalkingHead": {
+      "js_camera": {
+        "wall_seconds": 8.75,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      },
+      "rust_camera": {
+        "wall_seconds": 7.65,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      },
+      "metal": {
+        "wall_seconds": 5.15,
+        "mean_ssim": 0.98985967,
+        "worst_ssim": 0.984928,
+        "psnr_db": 46.5831,
+        "passed": false
+      },
+      "metal_with_moving_badge": {
+        "wall_seconds": 4.55,
+        "mean_ssim": 0.98880198,
+        "worst_ssim": 0.983718,
+        "psnr_db": 45.8798,
+        "passed": false
+      },
+      "metal_with_moving_badge_and_fast_encode": {
+        "wall_seconds": 3.45,
+        "mean_ssim": 0.9888433,
+        "worst_ssim": 0.983955,
+        "psnr_db": 45.794,
+        "passed": false
+      },
+      "encode_only_from_saved_yuv": {
+        "wall_seconds": 4.1309,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      }
+    },
+    "VerticalClip": {
+      "js_camera": {
+        "wall_seconds": 4.95,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      },
+      "rust_camera": {
+        "wall_seconds": 4.31,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      },
+      "metal": {
+        "wall_seconds": 4.19,
+        "mean_ssim": 0.98894938,
+        "worst_ssim": 0.984713,
+        "psnr_db": 46.3526,
+        "passed": false
+      },
+      "encode_only_from_saved_yuv": {
+        "wall_seconds": 2.0346,
+        "mean_ssim": 1.0,
+        "worst_ssim": 1.0,
+        "psnr_db": "inf",
+        "passed": true
+      }
+    }
+  }
+}

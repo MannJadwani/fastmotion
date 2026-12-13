@@ -156,7 +156,7 @@ final class Job {
             throw RenderError("FASTMOTION_METAL and FASTMOTION_NATIVE must be auto or off")
         }
         animation = native == "auto" && front.state != nil ? Animation(bundle: options.bundle, comp: c) : nil
-        direct = metal == "auto" && options.codec == "x264" && painter.layerCache != nil
+        direct = JPEGCapture.executable == nil && metal == "auto" && options.codec == "x264" && painter.layerCache != nil
             ? DirectMetal(width: c.width, height: c.height) : nil
         try FileManager.default.createDirectory(at: options.output.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
@@ -301,6 +301,7 @@ func run(_ job: Job) throws {
     if let device = MTLCreateSystemDefaultDevice() { print("Metal device: \(device.name)") }
     print("Native frames: \(job.nativeFrames) | React frames: \(result.frames - job.nativeFrames)")
     print("Direct Metal frames: \(job.direct?.frames ?? 0) | Static textures built: \(job.direct?.rebuilds ?? 0)")
+    if JPEGCapture.executable != nil && job.options.codec == "x264" { print("JPEG capture: 80") }
     print("Held frames: \(job.encoder.heldFrames)")
     let fx = job.front.effects
     print(String(format: "Metal vectors: %d (%.3f s) | Filter groups: %d (%.3f s CPU setup)",

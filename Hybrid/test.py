@@ -22,11 +22,34 @@ def layer(color):
             + chunk(b'IDAT', zlib.compress(row * H)) + chunk(b'IEND', b''))
 
 
+def cropped_graphic(up):
+    # Odd widths exercise the SIMD tail. Split the stream across IDAT chunks.
+    width, height = 107, 121
+    header = struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0)
+    previous = bytes(width * 4)
+    scanlines = bytearray()
+    for y in range(height):
+        row = bytes((i * 31 + y * 13) % 256 for i in range(width * 4))
+        if up:
+            scanlines.append(2)
+            scanlines.extend((a - b) % 256 for a, b in zip(row, previous))
+        else:
+            scanlines.append(0)
+            scanlines.extend(row)
+        previous = row
+    compressed = zlib.compress(scanlines)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header)
+            + chunk(b'oFFs', struct.pack('>IIB', 21, 11, 0))
+            + chunk(b'IDAT', compressed[:37]) + chunk(b'IDAT', compressed[37:])
+            + chunk(b'IEND', b''))
+
+
 def packet(png=b'', rect=(0, 0, W, H), effects=(0, 1, 1)):
     return struct.pack('<I7f', len(png), *rect, *effects) + png
 
 
 def check():
+    os.environ['FM_PNG_UP'] = '1'
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / 'camera.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'lavfi', '-i',
@@ -40,6 +63,23 @@ def check():
                   packet(rect=(W // 2, 0, W, H)), packet(effects=(1, 1, 1)),
                   packet(effects=(0, 0.5, 1)), packet()]
         args = [BIN, src, str(W), str(H), '25', '5']
+        fast = cropped_graphic(True)
+        reference = cropped_graphic(False)
+        # Descriptor 3 carries FFmpeg's acknowledgments. A valid-looking ID
+        # on an unsubmitted slot must never unlock a shared texture.
+        ack = Path(tmp) / 'ack.txt'
+        for data, error in ((b'1\t7\t8\n', b'incorrect encoder acknowledgment'),
+                            (b'', b'encoder stopped early')):
+            ack.write_bytes(data)
+            invalid = subprocess.run(
+                ['bash', '-c', 'exec 3<"$1"; shift; exec "$@"', 'ack', ack, *args, '1'],
+                input=packet(clear), capture_output=True, timeout=8,
+                env={**os.environ, 'FM_POOL': tmp, 'FM_SLOTS': '8'})
+            assert invalid.returncode and error in invalid.stderr, invalid.stderr
+
+        def render_one(image):
+            return subprocess.check_output([*args, '1'], input=packet(image))
+        assert render_one(fast) == render_one(reference)
         mjpeg = subprocess.check_output([*args, str(len(frames))], input=b''.join(frames))
         rgb = subprocess.check_output(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'mjpeg',
                                        '-i', 'pipe:0', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], input=mjpeg)
@@ -58,7 +98,11 @@ def check():
         assert pixel(5, 3 * W // 4) == pixel(0)
         assert max(pixel(6)) - min(pixel(6)) <= 3
         assert abs(pixel(7)[2] * 2 - pixel(0)[2]) < 5 and pixel(8) == pixel(0)
-        for bad in [packet(), packet(clear)[:-7], packet(b'not a PNG'), packet(clear, (0, 0, -1, 1))]:
+        # A full-size image shifted even one pixel would overrun the texture.
+        shifted = clear[:33] + chunk(b'oFFs', struct.pack('>IIB', 1, 0, 0)) + clear[33:]
+        damaged = bytearray(fast)
+        damaged[damaged.index(b'IDAT') + 8] ^= 1
+        for bad in [packet(damaged), packet(shifted), packet(), packet(clear)[:-7], packet(b'not a PNG'), packet(clear, (0, 0, -1, 1))]:
             result = subprocess.run([*args, '1'], input=bad, capture_output=True)
             assert result.returncode == 1 and result.stderr.startswith(b'hybrid:') and not result.stdout
         # A white/black change on every source frame makes one-frame errors

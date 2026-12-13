@@ -53,6 +53,17 @@ assert v["mode"] == "match" and v["capture"]["active"]
 for field in ("streamedFrames", "stockFrames", "duplicateFrames", "peakBacklog"):
     assert v["capture"][field] > 0, v
 PY
+# A camera switches on mid-shot and is then replaced by another source.
+# Leave normal Remotion video extraction in place for the other source.
+"${args[@]}" --frames 4-46 --stream-camera tagged.mp4 --out "$work/stream.mp4" \
+    --report "$work/stream.json" --compare-with "$work/reference.mp4"
+python3 - "$work/stream.json" <<'PY'
+import json,sys
+report = json.load(open(sys.argv[1]))
+assert report['camera']['frames'] == 19, report
+assert report['capture']['stockFrames'] > 0 and report['comparison']['passed']
+assert report['comparison']['video']['max_pts_drift_us'] == 0
+PY
 expect_failure() {
     expected=$1
     shift
@@ -84,9 +95,16 @@ expect_failure 2 --out "$work/bad.mp4" --crf 14
 expect_failure 2 --out "$work/bad.mp4" --x264-preset bad
 expect_failure 2 --out "$work/bad.mp4" --mode native --x264-preset fast
 expect_failure 2 --out "$work/bad.mp4" --mode native --color-space bt601
+expect_failure 2 --out "$work/bad.mp4" --jpeg-capture
+expect_failure 2 --out "$work/bad.mp4" --mode native --jpeg-capture --codec h264
+expect_failure 2 --out "$work/bad.mp4" --single-ref
+expect_failure 2 --out "$work/bad.mp4" --mode remotion --stream-camera tagged.mp4
+expect_failure 2 --out "$work/bad.mp4" --decoder software
+expect_failure 2 --out "$work/bad.mp4" --prefetch-camera
+expect_failure 2 --out "$work/bad.mp4" --stream-camera plain.mp4
 test ! -e "$work/bad.mp4"
 node tools/render.mjs --project "$work" --entry index.tsx --comp Test --frames 20-34 \
-    --workers 3 --color-space bt601 --crf 14 --x264-preset fast --development --muted \
+    --workers 3 --color-space bt601 --crf 14 --x264-preset fast --single-ref --development --muted \
     --report "$work/quality.json" --out "$work/quality.mp4"
 python3 - "$work" <<'PY'
 import json, subprocess, sys
@@ -94,7 +112,8 @@ from pathlib import Path
 p = Path(sys.argv[1])
 info = json.loads((p/"quality.json").read_text())
 assert info["crf"] == 14 and info["colorSpace"] == "bt601" and info["preset"] == "fast"
-assert info["capture"]["streamedFrames"] > 0
+assert info["capture"]["streamedFrames"] > 0 and info["singleRef"]
+assert b"ref=1 " in (p/"quality.mp4").read_bytes()
 stream = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",p/"quality.mp4"]))["streams"][0]
 assert stream["nb_frames"] == "15" and stream["color_space"] == "bt470bg" and stream["color_range"] == "pc"
 PY

@@ -116,4 +116,6 @@ mod tests {
     }
 }
 mod animation;
+#[cfg(target_os = "macos")]
+mod encoder;
 mod scene;

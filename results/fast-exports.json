@@ -1,0 +1,1316 @@
+{
+  "device": "Apple M4 Pro, 14 CPU cores, 48 GiB, macOS 26.6",
+  "measurement": "Sum of the three per-reel medians. Each new command ran through process exit and the AAC copy. We warmed separate build caches on nine frames per project and engine. Each timed run drew its own graphics. We rotated the order of the three commands. The timer excludes installation, warm-up, waiting, cooling and quality checks.",
+  "common": "Original React entries, same local assets, 3,070 frames at 1080x1920 25 fps. The existing mixed AAC track is copied to every movie.",
+  "cutoffs": {
+    "mean_ssim": 0.995,
+    "lowest_ssim": 0.97,
+    "min_psnr_db": 35,
+    "max_pts_drift_us": 0
+  },
+  "hardware": "Remotion 4.0.539, headless shell 157.0.8080.0, VideoToolbox H.264 at 6 Mbps in BT.709, nine workers. FastMotion used automatic layers, shared graphics and output, bounded regions, duplicate detection and a four-frame decode queue. The PNG control changed only graphics transfer.",
+  "older": "Separate test on Remotion 4.0.532, shell 157.0.8080.0, x264 BT.601 at CRF 16, 14 and 14, six workers. Previous FastMotion uses Match with prefetch, fast preset and one reference. New runs use automatic layers, a shared graphics pool, medium preset and selective caption caching or single-reference coding. All comparisons use the first reference per reel.",
+  "hardware_results": {
+    "reference": {
+      "seconds": 63.36362,
+      "by_project": {
+        "37.0s": 16.249587,
+        "48.2s": 26.037912,
+        "37.6s": 21.076121
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 16.249587,
+            "bytes": 29270276,
+            "frames": 925,
+            "video_bps": 6130008
+          },
+          {
+            "seconds": 16.619049,
+            "bytes": 29269999,
+            "frames": 925,
+            "video_bps": 6129948
+          },
+          {
+            "seconds": 16.207744,
+            "bytes": 29269660,
+            "frames": 925,
+            "video_bps": 6129875
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 25.634337,
+            "bytes": 37571349,
+            "frames": 1205,
+            "video_bps": 6039609
+          },
+          {
+            "seconds": 26.037912,
+            "bytes": 37594408,
+            "frames": 1205,
+            "video_bps": 6043436
+          },
+          {
+            "seconds": 26.286479,
+            "bytes": 37584885,
+            "frames": 1205,
+            "video_bps": 6041855
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 21.076121,
+            "bytes": 29429259,
+            "frames": 940,
+            "video_bps": 6059371
+          },
+          {
+            "seconds": 21.042062,
+            "bytes": 29429233,
+            "frames": 940,
+            "video_bps": 6059366
+          },
+          {
+            "seconds": 21.091495,
+            "bytes": 29429116,
+            "frames": 940,
+            "video_bps": 6059341
+          }
+        ]
+      }
+    },
+    "fastmotion": {
+      "seconds": 22.874302,
+      "by_project": {
+        "37.0s": 9.146577,
+        "48.2s": 7.609443,
+        "37.6s": 6.118282
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 9.031463,
+            "bytes": 29271009,
+            "frames": 925,
+            "video_bps": 6130178,
+            "passed": true,
+            "mean_ssim": 0.99696334,
+            "lowest_ssim": 0.991796,
+            "lowest_frame": 515,
+            "psnr_db": 51.3624,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.882670125,
+              "pictureSeconds": 8.049773625,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1177804800,
+              "capturedPixels": 867012756,
+              "captured": 568,
+              "cacheHits": 357,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 3468051024
+            }
+          },
+          {
+            "seconds": 9.146577,
+            "bytes": 29271425,
+            "frames": 925,
+            "video_bps": 6130268,
+            "passed": true,
+            "mean_ssim": 0.99670949,
+            "lowest_ssim": 0.982539,
+            "lowest_frame": 416,
+            "psnr_db": 50.4382,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.894396625,
+              "pictureSeconds": 8.082701958,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1173657600,
+              "capturedPixels": 862865556,
+              "captured": 566,
+              "cacheHits": 359,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 3451462224
+            }
+          },
+          {
+            "seconds": 9.312878,
+            "bytes": 29271712,
+            "frames": 925,
+            "video_bps": 6130330,
+            "passed": true,
+            "mean_ssim": 0.99689791,
+            "lowest_ssim": 0.991799,
+            "lowest_frame": 515,
+            "psnr_db": 50.9919,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.888754417,
+              "pictureSeconds": 8.327204209000001,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1177804800,
+              "capturedPixels": 867012756,
+              "captured": 568,
+              "cacheHits": 357,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 3468051024
+            }
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 7.609443,
+            "bytes": 37570313,
+            "frames": 1205,
+            "video_bps": 6039445,
+            "passed": true,
+            "mean_ssim": 0.99659475,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.581,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.8695626249999999,
+              "pictureSeconds": 6.646148,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2038348800,
+              "capturedPixels": 1431128739,
+              "captured": 983,
+              "cacheHits": 222,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5724514956
+            }
+          },
+          {
+            "seconds": 7.576338,
+            "bytes": 37570118,
+            "frames": 1205,
+            "video_bps": 6039413,
+            "passed": true,
+            "mean_ssim": 0.99658732,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.5773,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.87446125,
+              "pictureSeconds": 6.607448208,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2038348800,
+              "capturedPixels": 1431128739,
+              "captured": 983,
+              "cacheHits": 222,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5724514956
+            }
+          },
+          {
+            "seconds": 7.833783,
+            "bytes": 37571207,
+            "frames": 1205,
+            "video_bps": 6039594,
+            "passed": true,
+            "mean_ssim": 0.99663417,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.6025,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.971547916,
+              "pictureSeconds": 6.764268041999999,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2038348800,
+              "capturedPixels": 1431128739,
+              "captured": 983,
+              "cacheHits": 222,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5724514956
+            }
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 6.185886,
+            "bytes": 29427406,
+            "frames": 940,
+            "video_bps": 6058988,
+            "passed": true,
+            "mean_ssim": 0.99655137,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 50.0107,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.892484792,
+              "pictureSeconds": 5.2004941250000005,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1652659200,
+              "capturedPixels": 1405767074,
+              "captured": 797,
+              "cacheHits": 143,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5623068296
+            }
+          },
+          {
+            "seconds": 6.118282,
+            "bytes": 29425821,
+            "frames": 940,
+            "video_bps": 6058650,
+            "passed": true,
+            "mean_ssim": 0.99643067,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 49.7886,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.860411916,
+              "pictureSeconds": 5.1684895,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1652659200,
+              "capturedPixels": 1405767074,
+              "captured": 797,
+              "cacheHits": 143,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5623068296
+            }
+          },
+          {
+            "seconds": 6.06276,
+            "bytes": 29425557,
+            "frames": 940,
+            "video_bps": 6058594,
+            "passed": true,
+            "mean_ssim": 0.99644967,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 49.8253,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.847318667,
+              "pictureSeconds": 5.128285208,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1652659200,
+              "capturedPixels": 1405767074,
+              "captured": 797,
+              "cacheHits": 143,
+              "overlayBytes": 0,
+              "sharedGraphicsBytes": 5623068296
+            }
+          }
+        ]
+      },
+      "frames_compared": 9210,
+      "passed": 9,
+      "exports": 9,
+      "weighted_ssim": 0.99664194,
+      "lowest_ssim": 0.982539,
+      "min_export_psnr_db": 47.5773
+    },
+    "png": {
+      "seconds": 36.805648,
+      "by_project": {
+        "37.0s": 13.12781,
+        "48.2s": 10.291783,
+        "37.6s": 13.386055
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 13.207836,
+            "bytes": 29271154,
+            "frames": 925,
+            "video_bps": 6130209,
+            "passed": true,
+            "mean_ssim": 0.99695551,
+            "lowest_ssim": 0.991799,
+            "lowest_frame": 515,
+            "psnr_db": 51.2994,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.866518958,
+              "pictureSeconds": 12.249812875000002,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1173657600,
+              "capturedPixels": 862865556,
+              "captured": 566,
+              "cacheHits": 359,
+              "overlayBytes": 293510085,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 13.012573,
+            "bytes": 29271102,
+            "frames": 925,
+            "video_bps": 6130198,
+            "passed": true,
+            "mean_ssim": 0.99668599,
+            "lowest_ssim": 0.982541,
+            "lowest_frame": 416,
+            "psnr_db": 50.359,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.90602225,
+              "pictureSeconds": 12.014872041,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1173657600,
+              "capturedPixels": 862865556,
+              "captured": 566,
+              "cacheHits": 359,
+              "overlayBytes": 293670941,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 13.12781,
+            "bytes": 29272544,
+            "frames": 925,
+            "video_bps": 6130510,
+            "passed": true,
+            "mean_ssim": 0.99689943,
+            "lowest_ssim": 0.991799,
+            "lowest_frame": 515,
+            "psnr_db": 50.9878,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.8824448329999999,
+              "pictureSeconds": 12.150255917,
+              "cameraFrames": 568,
+              "insertFrames": 0,
+              "fullPixels": 1177804800,
+              "capturedPixels": 867012756,
+              "captured": 568,
+              "cacheHits": 357,
+              "overlayBytes": 294632083,
+              "sharedGraphicsBytes": 0
+            }
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 10.159442,
+            "bytes": 37570396,
+            "frames": 1205,
+            "video_bps": 6039459,
+            "passed": true,
+            "mean_ssim": 0.99659165,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.5783,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.8487871250000001,
+              "pictureSeconds": 9.209661458000001,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2038348800,
+              "capturedPixels": 1431128739,
+              "captured": 983,
+              "cacheHits": 222,
+              "overlayBytes": 166861988,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 10.433391,
+            "bytes": 37570401,
+            "frames": 1205,
+            "video_bps": 6039460,
+            "passed": true,
+            "mean_ssim": 0.99658551,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.5732,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.8788681250000001,
+              "pictureSeconds": 9.455608917,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2036275200,
+              "capturedPixels": 1429914819,
+              "captured": 982,
+              "cacheHits": 223,
+              "overlayBytes": 167068145,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 10.291783,
+            "bytes": 37570391,
+            "frames": 1205,
+            "video_bps": 6039458,
+            "passed": true,
+            "mean_ssim": 0.99658772,
+            "lowest_ssim": 0.985826,
+            "lowest_frame": 431,
+            "psnr_db": 47.5732,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.86284675,
+              "pictureSeconds": 9.330098708,
+              "cameraFrames": 1205,
+              "insertFrames": 337,
+              "fullPixels": 2040422400,
+              "capturedPixels": 1432342659,
+              "captured": 984,
+              "cacheHits": 221,
+              "overlayBytes": 167037406,
+              "sharedGraphicsBytes": 0
+            }
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 13.472186,
+            "bytes": 29425511,
+            "frames": 940,
+            "video_bps": 6058584,
+            "passed": true,
+            "mean_ssim": 0.99649719,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 49.909,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.876380625,
+              "pictureSeconds": 12.388517333,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1652659200,
+              "capturedPixels": 1405767074,
+              "captured": 797,
+              "cacheHits": 143,
+              "overlayBytes": 396575576,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 13.386055,
+            "bytes": 29425637,
+            "frames": 940,
+            "video_bps": 6058611,
+            "passed": true,
+            "mean_ssim": 0.99642808,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 49.785,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.845315666,
+              "pictureSeconds": 12.450521624999999,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1650585600,
+              "capturedPixels": 1405518674,
+              "captured": 796,
+              "cacheHits": 144,
+              "overlayBytes": 396461666,
+              "sharedGraphicsBytes": 0
+            }
+          },
+          {
+            "seconds": 13.340082,
+            "bytes": 29425529,
+            "frames": 940,
+            "video_bps": 6058588,
+            "passed": true,
+            "mean_ssim": 0.99648074,
+            "lowest_ssim": 0.991776,
+            "lowest_frame": 140,
+            "psnr_db": 49.8876,
+            "max_drift_us": 0,
+            "audio_exact": true,
+            "pipeline": {
+              "setupSeconds": 0.853313959,
+              "pictureSeconds": 12.397064,
+              "cameraFrames": 940,
+              "insertFrames": 374,
+              "fullPixels": 1650585600,
+              "capturedPixels": 1405518674,
+              "captured": 796,
+              "cacheHits": 144,
+              "overlayBytes": 396631045,
+              "sharedGraphicsBytes": 0
+            }
+          }
+        ]
+      },
+      "frames_compared": 9210,
+      "passed": 9,
+      "exports": 9,
+      "weighted_ssim": 0.99662961,
+      "lowest_ssim": 0.982541,
+      "min_export_psnr_db": 47.5732
+    }
+  },
+  "prior_results": {
+    "reference": {
+      "seconds": 78.218543,
+      "by_project": {
+        "37.0s": 22.447319,
+        "48.2s": 30.562001,
+        "37.6s": 25.209223
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 22.9769,
+            "bytes": 46545458,
+            "frames": 925,
+            "video_bps": 9863554
+          },
+          {
+            "seconds": 22.447319,
+            "bytes": 46548830,
+            "frames": 925,
+            "video_bps": 9864283
+          },
+          {
+            "seconds": 22.028867,
+            "bytes": 46547512,
+            "frames": 925,
+            "video_bps": 9863998
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 30.562001,
+            "bytes": 82820386,
+            "frames": 1205,
+            "video_bps": 13548230
+          },
+          {
+            "seconds": 30.608292,
+            "bytes": 82820068,
+            "frames": 1205,
+            "video_bps": 13548177
+          },
+          {
+            "seconds": 30.45498,
+            "bytes": 82819897,
+            "frames": 1205,
+            "video_bps": 13548149
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 25.82235,
+            "bytes": 75286075,
+            "frames": 940,
+            "video_bps": 15814527
+          },
+          {
+            "seconds": 25.209223,
+            "bytes": 75288514,
+            "frames": 940,
+            "video_bps": 15815046
+          },
+          {
+            "seconds": 24.986433,
+            "bytes": 75289607,
+            "frames": 940,
+            "video_bps": 15815278
+          }
+        ]
+      }
+    },
+    "previous": {
+      "seconds": 50.708099,
+      "by_project": {
+        "37.0s": 15.933396,
+        "48.2s": 18.943425,
+        "37.6s": 15.831278
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 16.179849,
+            "bytes": 50243371,
+            "frames": 925,
+            "video_bps": 10663103,
+            "passed": true,
+            "mean_ssim": 0.9960863,
+            "lowest_ssim": 0.99154,
+            "lowest_frame": 379,
+            "psnr_db": 48.0315,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 15.933396,
+            "bytes": 50249181,
+            "frames": 925,
+            "video_bps": 10664359,
+            "passed": true,
+            "mean_ssim": 0.99607739,
+            "lowest_ssim": 0.991545,
+            "lowest_frame": 379,
+            "psnr_db": 48.0247,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 15.329021,
+            "bytes": 50364162,
+            "frames": 925,
+            "video_bps": 10689223,
+            "passed": true,
+            "mean_ssim": 0.99605431,
+            "lowest_ssim": 0.991615,
+            "lowest_frame": 379,
+            "psnr_db": 48.0241,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 19.898793,
+            "bytes": 86349995,
+            "frames": 1205,
+            "video_bps": 14134057,
+            "passed": true,
+            "mean_ssim": 0.99539016,
+            "lowest_ssim": 0.985025,
+            "lowest_frame": 430,
+            "psnr_db": 46.4052,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 18.943425,
+            "bytes": 86347688,
+            "frames": 1205,
+            "video_bps": 14133675,
+            "passed": true,
+            "mean_ssim": 0.99538716,
+            "lowest_ssim": 0.985025,
+            "lowest_frame": 430,
+            "psnr_db": 46.4043,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 18.569296,
+            "bytes": 86346455,
+            "frames": 1205,
+            "video_bps": 14133470,
+            "passed": true,
+            "mean_ssim": 0.99538771,
+            "lowest_ssim": 0.985025,
+            "lowest_frame": 430,
+            "psnr_db": 46.4042,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 16.408224,
+            "bytes": 78762311,
+            "frames": 940,
+            "video_bps": 16554151,
+            "passed": true,
+            "mean_ssim": 0.99548363,
+            "lowest_ssim": 0.992092,
+            "lowest_frame": 732,
+            "psnr_db": 49.1897,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 15.831278,
+            "bytes": 78763027,
+            "frames": 940,
+            "video_bps": 16554304,
+            "passed": true,
+            "mean_ssim": 0.99548221,
+            "lowest_ssim": 0.992092,
+            "lowest_frame": 732,
+            "psnr_db": 49.1889,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 15.787895,
+            "bytes": 78767730,
+            "frames": 940,
+            "video_bps": 16555304,
+            "passed": true,
+            "mean_ssim": 0.99547349,
+            "lowest_ssim": 0.992095,
+            "lowest_frame": 732,
+            "psnr_db": 49.1823,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ]
+      },
+      "frames_compared": 9210,
+      "passed": 9,
+      "exports": 9,
+      "weighted_ssim": 0.99562253,
+      "lowest_ssim": 0.985025,
+      "min_export_psnr_db": 46.4042
+    },
+    "shared": {
+      "seconds": 35.410288,
+      "by_project": {
+        "37.0s": 11.568704,
+        "48.2s": 11.944541,
+        "37.6s": 11.897043
+      },
+      "trials": {
+        "37.0s": [
+          {
+            "seconds": 11.568704,
+            "bytes": 48202660,
+            "frames": 925,
+            "video_bps": 10221980,
+            "passed": true,
+            "mean_ssim": 0.99511456,
+            "lowest_ssim": 0.990888,
+            "lowest_frame": 511,
+            "psnr_db": 47.3705,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 13.309598,
+            "bytes": 48196848,
+            "frames": 925,
+            "video_bps": 10220723,
+            "passed": true,
+            "mean_ssim": 0.99511658,
+            "lowest_ssim": 0.990888,
+            "lowest_frame": 511,
+            "psnr_db": 47.3734,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 11.259051,
+            "bytes": 48196602,
+            "frames": 925,
+            "video_bps": 10220670,
+            "passed": true,
+            "mean_ssim": 0.99511394,
+            "lowest_ssim": 0.990871,
+            "lowest_frame": 511,
+            "psnr_db": 47.3694,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ],
+        "48.2s": [
+          {
+            "seconds": 11.789434,
+            "bytes": 83697112,
+            "frames": 1205,
+            "video_bps": 13693828,
+            "passed": true,
+            "mean_ssim": 0.9951487,
+            "lowest_ssim": 0.985527,
+            "lowest_frame": 429,
+            "psnr_db": 46.1666,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 14.252096,
+            "bytes": 83704481,
+            "frames": 1205,
+            "video_bps": 13695051,
+            "passed": true,
+            "mean_ssim": 0.99514852,
+            "lowest_ssim": 0.985527,
+            "lowest_frame": 429,
+            "psnr_db": 46.1671,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 11.944541,
+            "bytes": 83698486,
+            "frames": 1205,
+            "video_bps": 13694056,
+            "passed": true,
+            "mean_ssim": 0.99514998,
+            "lowest_ssim": 0.985527,
+            "lowest_frame": 429,
+            "psnr_db": 46.1675,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ],
+        "37.6s": [
+          {
+            "seconds": 11.897043,
+            "bytes": 75379238,
+            "frames": 940,
+            "video_bps": 15834454,
+            "passed": true,
+            "mean_ssim": 0.99510809,
+            "lowest_ssim": 0.992495,
+            "lowest_frame": 348,
+            "psnr_db": 48.8907,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 13.765367,
+            "bytes": 75382029,
+            "frames": 940,
+            "video_bps": 15835048,
+            "passed": true,
+            "mean_ssim": 0.99510765,
+            "lowest_ssim": 0.992482,
+            "lowest_frame": 348,
+            "psnr_db": 48.8908,
+            "max_drift_us": 0,
+            "audio_exact": true
+          },
+          {
+            "seconds": 11.684403,
+            "bytes": 75376124,
+            "frames": 940,
+            "video_bps": 15833791,
+            "passed": true,
+            "mean_ssim": 0.99510852,
+            "lowest_ssim": 0.992482,
+            "lowest_frame": 348,
+            "psnr_db": 48.8917,
+            "max_drift_us": 0,
+            "audio_exact": true
+          }
+        ]
+      },
+      "frames_compared": 9210,
+      "passed": 9,
+      "exports": 9,
+      "weighted_ssim": 0.99512626,
+      "lowest_ssim": 0.985527,
+      "min_export_psnr_db": 46.1666
+    }
+  },
+  "public_footage": {
+    "project": "https://github.com/ultrafastmov/benchmarks/tree/3bb2ceaa9234fbdc0d0a769cdf739ffe22f273fa",
+    "settings": "300 frames, 1080x1920, 30 fps. Remotion 4.0.545 with a prebuilt bundle, Chrome for Testing 158 and 8 workers. FastMotion uses the original entry, a Metal scene and assumes limited range BT.709 for the untagged input. Ultrafast 0.2.0 uses its own JSON. All three use x264 CRF 18. Scores use a pinned stock output.",
+    "median_seconds": {
+      "stock": 8.230530708038714,
+      "fm": 1.6103872500243597,
+      "ultra": 1.6036184160038829
+    },
+    "trials": [
+      {
+        "name": "nasa-stock1",
+        "engine": "stock",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 1.0,
+        "seconds": 8.230530708038714,
+        "bytes": 3535781
+      },
+      {
+        "name": "nasa-stock2",
+        "engine": "stock",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 1.0,
+        "seconds": 8.038038040976971,
+        "bytes": 3535781
+      },
+      {
+        "name": "nasa-stock3",
+        "engine": "stock",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 1.0,
+        "seconds": 8.316810832999181,
+        "bytes": 3535781
+      },
+      {
+        "name": "nasa-fm1",
+        "engine": "fm",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 0.99713921,
+        "seconds": 1.6103872500243597,
+        "bytes": 3519120
+      },
+      {
+        "name": "nasa-fm2",
+        "engine": "fm",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 0.99713921,
+        "seconds": 1.6087172499974258,
+        "bytes": 3519120
+      },
+      {
+        "name": "nasa-fm3",
+        "engine": "fm",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": true,
+        "score": 0.99713921,
+        "seconds": 1.6498278750223108,
+        "bytes": 3519120
+      },
+      {
+        "name": "nasa-ultra1",
+        "engine": "ultra",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": false,
+        "score": 0.98570659,
+        "seconds": 1.6036184160038829,
+        "bytes": 2736895
+      },
+      {
+        "name": "nasa-ultra2",
+        "engine": "ultra",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": false,
+        "score": 0.98570659,
+        "seconds": 1.5822822079644538,
+        "bytes": 2736895
+      },
+      {
+        "name": "nasa-ultra3",
+        "engine": "ultra",
+        "encoding": {
+          "cabac": "1",
+          "ref": "3",
+          "me": "hex",
+          "subme": "7",
+          "threads": "21",
+          "bframes": "3",
+          "weightp": "2",
+          "keyint": "250",
+          "rc_lookahead": "40",
+          "rc": "crf",
+          "crf": "18.0",
+          "aq": "1:1.00"
+        },
+        "passed": false,
+        "score": 0.98570659,
+        "seconds": 1.656235333008226,
+        "bytes": 2736895
+      }
+    ]
+  },
+  "camera_only": {
+    "settings": "300 frames, 1080x1920, 30 fps, silent, Remotion 4.0.539, headless shell 157.0.8080.0. VideoToolbox 8 Mbps in BT.709. FastMotion uses the Metal painter and shared output. Compare the SHA-256 of all decoded YUV 4:2:0 frames.",
+    "seconds": {
+      "pool": [
+        1.669848,
+        1.694763,
+        1.701909
+      ],
+      "stock": [
+        8.141806,
+        8.132001,
+        7.914926
+      ]
+    },
+    "median_seconds": {
+      "pool": 1.6947633330128156,
+      "stock": 8.132000582991168
+    },
+    "sha256": "SHA256=e7136fed2c7a21878c889bc690592d48a790248b821ff9ac9c55bb93fbbf4214"
+  },
+  "public_camera_examples": {
+    "project": "https://github.com/cahitatlas/metalreel/tree/30c376c2e1256a4059354684c1128a7e7d4596a7/examples",
+    "settings": "Remotion 4.0.539, headless shell 157.0.8080.0, 7 workers, BT.709 and VideoToolbox 6 Mbps. Silent 1080x1920 30 fps. FastMotion uses --scene --painter browser --decoder videotoolbox --assume-bt709. The check used the first Remotion output for each composition.",
+    "TalkingHead": {
+      "frames": 480,
+      "source_sha256": "a24a1523a0b36bb80a7ccc1b2f21a1fa4dc578261bfdba013403b31887cba077",
+      "remotion": {
+        "median_seconds": 12.245387,
+        "seconds": [
+          12.221316,
+          12.245387,
+          12.323004
+        ]
+      },
+      "fastmotion": {
+        "median_seconds": 6.086293,
+        "seconds": [
+          6.082564,
+          6.086293,
+          6.089929
+        ]
+      },
+      "mean_ssim": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "max_drift_us": 0
+    },
+    "VerticalClip": {
+      "frames": 300,
+      "source_sha256": "aeb63124ecfd860b8cd8064abfc6905f4c92aca87e525f858a582b6572962825",
+      "remotion": {
+        "median_seconds": 8.35663,
+        "seconds": [
+          8.231083,
+          8.35663,
+          8.402088
+        ]
+      },
+      "fastmotion": {
+        "median_seconds": 3.943934,
+        "seconds": [
+          4.018248,
+          3.943934,
+          3.920968
+        ]
+      },
+      "mean_ssim": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "max_drift_us": 0
+    }
+  },
+  "first_build": {
+    "settings": "One export per clip and command. Separate empty compiler caches. Same worker count and hardware H.264 settings as the main test, RAYON_NUM_THREADS=4. FastMotion uses the browser graphics pool and the same camera adapter with either bundler. All first builds passed against their references.",
+    "remotion_rspack": {
+      "total_seconds": 62.881119,
+      "trials": {
+        "37.0s": {
+          "seconds": 16.346758,
+          "frames": 925
+        },
+        "48.2s": {
+          "seconds": 25.3115,
+          "frames": 1205
+        },
+        "37.6s": {
+          "seconds": 21.222861,
+          "frames": 940
+        }
+      }
+    },
+    "fastmotion_rspack": {
+      "total_seconds": 22.966141,
+      "trials": {
+        "37.0s": {
+          "seconds": 9.241441,
+          "frames": 925,
+          "passed": true,
+          "mean_ssim": 0.99666734,
+          "lowest_ssim": 0.982559,
+          "psnr_db": 50.3132,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 0.841766,
+          "picture_seconds": 8.23264
+        },
+        "48.2s": {
+          "seconds": 7.617444,
+          "frames": 1205,
+          "passed": true,
+          "mean_ssim": 0.99660618,
+          "lowest_ssim": 0.985826,
+          "psnr_db": 47.5959,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 0.807856,
+          "picture_seconds": 6.712242
+        },
+        "37.6s": {
+          "seconds": 6.107256,
+          "frames": 940,
+          "passed": true,
+          "mean_ssim": 0.99648609,
+          "lowest_ssim": 0.991776,
+          "psnr_db": 49.8915,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 0.834897,
+          "picture_seconds": 5.183902
+        }
+      }
+    },
+    "fastmotion_webpack": {
+      "total_seconds": 30.494806,
+      "trials": {
+        "37.0s": {
+          "seconds": 11.654951,
+          "frames": 925,
+          "passed": true,
+          "mean_ssim": 0.99692271,
+          "lowest_ssim": 0.991796,
+          "psnr_db": 51.1517,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 3.488137,
+          "picture_seconds": 8.059425
+        },
+        "48.2s": {
+          "seconds": 10.207844,
+          "frames": 1205,
+          "passed": true,
+          "mean_ssim": 0.9965929,
+          "lowest_ssim": 0.985826,
+          "psnr_db": 47.5796,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 3.528914,
+          "picture_seconds": 6.577335
+        },
+        "37.6s": {
+          "seconds": 8.632011,
+          "frames": 940,
+          "passed": true,
+          "mean_ssim": 0.99656585,
+          "lowest_ssim": 0.991776,
+          "psnr_db": 50.0307,
+          "max_drift_us": 0,
+          "audio_exact": true,
+          "setup_seconds": 3.458101,
+          "picture_seconds": 5.075449
+        }
+      }
+    }
+  }
+}

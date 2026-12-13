@@ -1,0 +1,337 @@
+{
+  "device": "Apple M4 Pro, 14 CPU cores, 48 GiB, macOS 26.6",
+  "question": "Can the renderer export all three original React entries faster than stock Remotion and pass the same picture checks?",
+  "inputs": "Three private 1080 × 1920 edits at 25 fps on Remotion 4.0.539. Keys give clip length. Each project has a presenter, graphics and up to one visible cutaway. No footage, source or audio is included.",
+  "method": "One complete export per reel and mode. Remotion and FastMotion use round one from fast-exports.json. Timings include startup, H.264 encoding and copying the same finished AAC mix. Each output was checked against the same first Remotion reference for that reel. The timer excludes comparison. Encoder settings, worker counts, cache states and setup steps varied between tools. These single runs test compatibility and do not establish a speed ranking.",
+  "target_bps": 6000000,
+  "cutoffs": {
+    "mean_ssim": 0.995,
+    "lowest_ssim": 0.97,
+    "min_psnr_db": 35,
+    "max_pts_drift_us": 0
+  },
+  "checks": "We checked every frame, frame timestamps, color tags, duration and decoded audio. Mean SSIM and PSNR apply to the whole clip. The lowest SSIM is the worst individual frame. Higher scores are better.",
+  "completed": {
+    "Remotion": {
+      "settings": "4.0.539, nine workers, ANGLE, VideoToolbox, BT.709.",
+      "total_seconds": 62.960045,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 16.249587,
+          "bytes": 29270276,
+          "video_bps": 6130008
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 25.634337,
+          "bytes": 37571349,
+          "video_bps": 6039609
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 21.076121,
+          "bytes": 29429259,
+          "video_bps": 6059371
+        }
+      }
+    },
+    "FastMotion": {
+      "settings": "Automatic layers, shared memory, nine workers, Metal and VideoToolbox, BT.709.",
+      "total_seconds": 22.826792,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 9.031463,
+          "bytes": 29271009,
+          "video_bps": 6130178,
+          "passed": true,
+          "mean_ssim": 0.99696334,
+          "lowest_ssim": 0.991796,
+          "lowest_frame": 515,
+          "psnr_db": 51.3624,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 7.609443,
+          "bytes": 37570313,
+          "video_bps": 6039445,
+          "passed": true,
+          "mean_ssim": 0.99659475,
+          "lowest_ssim": 0.985826,
+          "lowest_frame": 431,
+          "psnr_db": 47.581,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 6.185886,
+          "bytes": 29427406,
+          "video_bps": 6058988,
+          "passed": true,
+          "mean_ssim": 0.99655137,
+          "lowest_ssim": 0.991776,
+          "lowest_frame": 140,
+          "psnr_db": 50.0107,
+          "max_drift_us": 0,
+          "audio_exact": true
+        }
+      },
+      "passed_reels": 3,
+      "faster_and_passed_reels": 3
+    },
+    "Kinetograph": {
+      "settings": "0.4.0 npm CLI on Apple silicon, offline, default worker count, x264 medium.",
+      "total_seconds": 36.366397,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 8.091373,
+          "bytes": 28281405,
+          "video_bps": 5914680,
+          "passed": false,
+          "mean_ssim": 0.97700108,
+          "lowest_ssim": 0.913344,
+          "lowest_frame": 82,
+          "psnr_db": 27.6788,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 15.495169,
+          "bytes": 37400732,
+          "video_bps": 6009778,
+          "passed": false,
+          "mean_ssim": 0.97500738,
+          "lowest_ssim": 0.905754,
+          "lowest_frame": 543,
+          "psnr_db": 23.9942,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 12.779855,
+          "bytes": 28768596,
+          "video_bps": 5917313,
+          "passed": false,
+          "mean_ssim": 0.97818286,
+          "lowest_ssim": 0.882819,
+          "lowest_frame": 295,
+          "psnr_db": 29.2424,
+          "max_drift_us": 0,
+          "audio_exact": true
+        }
+      },
+      "passed_reels": 0,
+      "faster_and_passed_reels": 0
+    },
+    "RSMotion": {
+      "settings": "Experimental local macOS port of f234d459b1e9f5a20b05019694ac5f7c1b06f5c9. CPU rasterizer, software encoding, x264 medium, two workers, tier one, cache disabled. This does not test the published Linux GPU build.",
+      "total_seconds": 28.229589,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 8.430162,
+          "bytes": 28639914,
+          "video_bps": 5992194,
+          "passed": false,
+          "mean_ssim": 0.95742061,
+          "lowest_ssim": 0.892169,
+          "lowest_frame": 602,
+          "psnr_db": 25.0209,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 10.511429,
+          "bytes": 38096985,
+          "video_bps": 6125337,
+          "passed": false,
+          "mean_ssim": 0.96680736,
+          "lowest_ssim": 0.851876,
+          "lowest_frame": 764,
+          "psnr_db": 21.4968,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 9.287998,
+          "bytes": 28455221,
+          "video_bps": 5850637,
+          "passed": false,
+          "mean_ssim": 0.98441759,
+          "lowest_ssim": 0.969275,
+          "lowest_frame": 388,
+          "psnr_db": 33.2971,
+          "max_drift_us": 0,
+          "audio_exact": true
+        }
+      },
+      "passed_reels": 0,
+      "faster_and_passed_reels": 0
+    },
+    "MetalReel hybrid": {
+      "settings": "30c376c2e1256a4059354684c1128a7e7d4596a7, upstream CLI, hybrid mode, 10 browser tabs. Includes the CLI build check.",
+      "total_seconds": 54.236714,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 33.268381,
+          "bytes": 29203547,
+          "video_bps": 6114066,
+          "passed": false,
+          "mean_ssim": 0.98979717,
+          "lowest_ssim": 0.924603,
+          "lowest_frame": 895,
+          "psnr_db": 38.8281,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 9.468815,
+          "bytes": 37312452,
+          "video_bps": 5995106,
+          "passed": false,
+          "mean_ssim": 0.98653787,
+          "lowest_ssim": 0.973218,
+          "lowest_frame": 703,
+          "psnr_db": 32.3166,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 11.499518,
+          "bytes": 29123518,
+          "video_bps": 5992793,
+          "passed": false,
+          "mean_ssim": 0.97553002,
+          "lowest_ssim": 0.882674,
+          "lowest_frame": 293,
+          "psnr_db": 28.2587,
+          "max_drift_us": 0,
+          "audio_exact": true
+        }
+      },
+      "passed_reels": 0,
+      "faster_and_passed_reels": 0
+    },
+    "MetalReel native": {
+      "settings": "30c376c2e1256a4059354684c1128a7e7d4596a7, upstream CLI, native mode with JavaScriptCore and WebKit fallback. Includes the CLI build check.",
+      "total_seconds": 59.858818,
+      "reels": {
+        "37.0s": {
+          "frames": 925,
+          "seconds": 40.175375,
+          "bytes": 28537234,
+          "video_bps": 5969987,
+          "passed": false,
+          "mean_ssim": 0.96160993,
+          "lowest_ssim": 0.899982,
+          "lowest_frame": 73,
+          "psnr_db": 25.5238,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "48.2s": {
+          "frames": 1205,
+          "seconds": 10.277598,
+          "bytes": 37316192,
+          "video_bps": 5995727,
+          "passed": false,
+          "mean_ssim": 0.9667957,
+          "lowest_ssim": 0.911704,
+          "lowest_frame": 981,
+          "psnr_db": 24.3109,
+          "max_drift_us": 0,
+          "audio_exact": true
+        },
+        "37.6s": {
+          "frames": 940,
+          "seconds": 9.405845,
+          "bytes": 29137320,
+          "video_bps": 5995735,
+          "passed": false,
+          "mean_ssim": 0.95991817,
+          "lowest_ssim": 0.864857,
+          "lowest_frame": 300,
+          "psnr_db": 25.0538,
+          "max_drift_us": 0,
+          "audio_exact": true
+        }
+      },
+      "passed_reels": 0,
+      "faster_and_passed_reels": 0
+    }
+  },
+  "input_checks": {
+    "MotionSwift CPU": {
+      "settings": "1.4.0 native arm64 binary, frames 0 through 14. The launcher requires a newer macOS version.",
+      "reels": {
+        "37.0s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported SVG filters."
+        },
+        "48.2s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported CSS display value."
+        },
+        "37.6s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported CSS display value."
+        }
+      }
+    },
+    "MotionSwift Metal": {
+      "settings": "1.4.0 native arm64 binary, frames 0 through 14. The launcher requires a newer macOS version.",
+      "reels": {
+        "37.0s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported SVG filters."
+        },
+        "48.2s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported CSS display value."
+        },
+        "37.6s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Unsupported CSS display value."
+        }
+      }
+    },
+    "Ultrafast": {
+      "settings": "0.3.0 export command, original React entry. This command expects a JSON scene.",
+      "reels": {
+        "37.0s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Could not parse the React entry as a scene."
+        },
+        "48.2s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Could not parse the React entry as a scene."
+        },
+        "37.6s": {
+          "exit_code": 1,
+          "movie_created": false,
+          "result": "Could not parse the React entry as a scene."
+        }
+      }
+    }
+  }
+}

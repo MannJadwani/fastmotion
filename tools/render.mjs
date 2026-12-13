@@ -16,10 +16,11 @@ const seconds = since => +(0.001 * (performance.now() - since)).toFixed(4);
 const usage = [
   'node tools/render.mjs --project DIR --entry src/index.ts --comp ID --out movie.mp4',
   '     [--mode match|native|remotion] [--workers 1-16] [--bitrate 6M | --crf 16]',
-  '     [--color-space bt709|bt601] [--x264-preset medium|fast]',
+  '     [--color-space bt709|bt601] [--x264-preset medium|fast] [--single-ref]',
+  '     [--stream-camera FILE_IN_PUBLIC] [--decoder videotoolbox|software] [--prefetch-camera] [--chrome PATH]',
   '     [--frames FIRST-LAST] [--props JSON] [--muted] [--development]',
   '     [--audio-from FILE] [--report FILE.json] [--compare-with FILE.mp4]',
-  '     [--deduplicate] [--codec x264|h264|hevc] [--bundle DIR]',
+  '     [--deduplicate] [--jpeg-capture] [--codec x264|h264|hevc] [--bundle DIR]',
   '',
   'Match uses the project’s Chromium renderer. Native draws through Metal and Core Image.',
   'Remotion runs the unmodified renderer for comparison. --development is for test exports.',
@@ -30,8 +31,8 @@ const usage = [
 
 function options() {
   const strings = ['project','entry','comp','out','mode','workers','bitrate','crf','color-space','x264-preset','frames','props',
-    'audio-from','report','compare-with','codec','bundle'];
-  const flags = ['help','muted','development','deduplicate'];
+    'audio-from','report','compare-with','codec','bundle','stream-camera','decoder','chrome'];
+  const flags = ['help','muted','development','deduplicate','jpeg-capture','single-ref','prefetch-camera'];
   const {values: v} = parseArgs({options: Object.fromEntries([
     ...strings.map(k => [k,{type:'string'}]), ...flags.map(k => [k,{type:'boolean'}])
   ])});
@@ -39,6 +40,15 @@ function options() {
   const mode = v.mode ?? 'match';
   if (!['native','remotion','match'].includes(mode)) throw Error('Invalid --mode');
   const native = mode === 'native';
+  const chrome = v.chrome && resolve(v.chrome);
+  if (chrome && (native || !existsSync(chrome))) throw Error('--chrome requires a browser mode and an installed executable');
+  const streamCamera = v['stream-camera'];
+  const prefetchCamera = Boolean(v['prefetch-camera']);
+  if (prefetchCamera && !streamCamera) throw Error('--prefetch-camera needs --stream-camera');
+  if (streamCamera && mode !== 'match') throw Error('--stream-camera needs Match mode');
+  if (v.decoder && (!streamCamera || !['software', 'videotoolbox'].includes(v.decoder))) {
+    throw Error('Use --decoder software or videotoolbox with --stream-camera');
+  }
   const bundle = v.bundle && resolve(v.bundle);
   if (!v.out?.toLowerCase().endsWith('.mp4') || !v.comp || (!bundle && (!v.project || !v.entry))) throw Error(usage);
   if (bundle && (!native || v.project || v.entry)) throw Error('Use --bundle only for native mode, without --project or --entry');
@@ -46,6 +56,14 @@ function options() {
   if (v.deduplicate && mode !== 'match') throw Error('Frame deduplication requires match mode');
   const workers = Number(v.workers ?? (native ? 4 : mode === 'remotion' ? 3 : Math.min(6, availableParallelism())));
   if (!Number.isInteger(workers) || workers < 1 || workers > 16) throw Error('Expected --workers 1 through 16');
+  const singleRef = Boolean(v['single-ref']);
+  if (singleRef && (mode !== 'match' || v.crf === undefined || v['x264-preset'] !== 'fast')) {
+    throw Error('Use --single-ref with Match, --crf and --x264-preset fast');
+  }
+  const jpeg = Boolean(v['jpeg-capture']);
+  if (jpeg && (!native || bundle || (v.codec && v.codec !== 'x264'))) {
+    throw Error('Use --jpeg-capture with --mode native, --project, --entry and x264');
+  }
   const project = v.project && resolve(v.project);
   const entry = project && resolve(project, v.entry);
   if (!existsSync(bundle ? join(bundle,'index.html') : entry)) throw Error('Cannot find entry or bundle');
@@ -67,16 +85,16 @@ function options() {
     range = [a,b];
   }
   const preset = v['x264-preset'];
-  if (preset !== undefined && (native || !['medium', 'fast'].includes(preset))) {
-    throw Error('Use --x264-preset medium or fast with Match or Remotion');
+  if (preset !== undefined && ((native && !jpeg) || !['medium', 'fast'].includes(preset))) {
+    throw Error('Use --x264-preset medium or fast with Match, Remotion or --jpeg-capture');
   }
   const colorSpace = v['color-space'] ?? 'bt709';
-  if (!['bt709','bt601'].includes(colorSpace) || (native && colorSpace !== 'bt709')) {
-    throw Error('Use bt709 or bt601 with Match or Remotion. Native exports use bt709');
+  if (!['bt709','bt601'].includes(colorSpace) || (native && !jpeg && colorSpace !== 'bt709')) {
+    throw Error('Use bt709 or bt601 with Match or Remotion. Native exports without --jpeg-capture use bt709');
   }
   let crf;
   if (v.crf !== undefined) {
-    if (native || v.bitrate !== undefined) throw Error('Use --crf with Match or Remotion, without --bitrate');
+    if ((native && !jpeg) || v.bitrate !== undefined) throw Error('Use --crf with Match, Remotion or --jpeg-capture, without --bitrate');
     crf = Number(v.crf);
     if (!v.crf.trim() || !Number.isFinite(crf) || crf < 0 || crf > 51) throw Error('Expected --crf 0 through 51');
   }
@@ -87,14 +105,14 @@ function options() {
     bitrate = Math.round(Number(parsed[1]) * ({m:1e6,k:1e3}[parsed[2].toLowerCase()] ?? 1));
     if (!Number.isSafeInteger(bitrate) || bitrate < 1 || bitrate > 2147483647) throw Error('Invalid video bitrate');
   }
-  return {mode, project, entry, bundle, comp:v.comp, workers, props, out, report, compare, audio, range, bitrate, crf, colorSpace, preset,
+  return {mode, chrome, streamCamera, prefetchCamera, decoder:v.decoder ?? 'videotoolbox', singleRef, jpeg, project, entry, bundle, comp:v.comp, workers, props, out, report, compare, audio, range, bitrate, crf, colorSpace, preset,
           muted: Boolean(v.muted), development: Boolean(v.development), deduplicate: Boolean(v.deduplicate),
           codec: native ? v.codec ?? 'x264' : 'h264'};
 }
 
-function run(command, args, {accept=[0], log=true}={}) {
+function run(command, args, {accept=[0], log=true, env=process.env}={}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {cwd:root, stdio:['ignore','pipe','inherit']});
+    const child = spawn(command, args, {cwd:root, env, stdio:['ignore','pipe','inherit']});
     let output = '';
     child.stdout.on('data', b => {if (log) process.stdout.write(b); output += b;});
     child.once('error', reject);
@@ -116,10 +134,22 @@ async function nativeRender(o, work, dest, info) {
     info.bundleSeconds = seconds(begin);
   }
   const begin = performance.now();
+  const env = {...process.env};
+  for (const key of Object.keys(env)) if (key.startsWith('FASTMOTION_JPEG_')) delete env[key];
+  if (o.jpeg) {
+    const load = createRequire(projectModule(o.project, '@remotion/renderer'));
+    const {getExecutablePath} = load('./compositor/get-executable-path.js');
+    env.FASTMOTION_JPEG_FFMPEG = getExecutablePath({type:'ffmpeg', logLevel:'error', indent:false, binariesDirectory:null});
+    env.FASTMOTION_JPEG_COLOR = o.colorSpace;
+    if (o.crf !== undefined) env.FASTMOTION_JPEG_CRF = String(o.crf);
+    if (o.preset) env.FASTMOTION_JPEG_PRESET = o.preset;
+    info.jpegCapture = true;
+  }
   const output = await run(binary, ['--bundle',bundle,'--comp',o.comp,'--out',dest,'--codec',o.codec,
     '--workers',String(o.workers),'--props',JSON.stringify(o.props),
     ...(o.audio || o.muted ? ['--muted'] : []),
-    ...(o.range ? ['--frames',o.range.join('-')] : []), ...(o.bitrate ? ['--bitrate',String(o.bitrate)] : [])]);
+    ...(o.range ? ['--frames',o.range.join('-')] : []), ...(o.bitrate ? ['--bitrate',String(o.bitrate)] : [])], {env});
+  if (o.jpeg && !/^JPEG capture: 80$/m.test(output)) throw Error('Run ./build.sh to enable JPEG capture');
   info.renderSeconds = seconds(begin);
   const device = output.match(/^Metal device: (.+)$/m)?.[1];
   if (device) info.gpu = {renderer:device, backend:'Core Image / Metal'};
@@ -145,23 +175,26 @@ async function browserRender(o, work, dest, info) {
   const rendererEntry = projectModule(o.project, '@remotion/renderer');
   const {openBrowser, selectComposition, renderMedia} = req(rendererEntry);
   const {bundle} = req(projectModule(o.project, '@remotion/bundler'));
-  const opts = {chromiumOptions:{gl:'angle'}, logLevel:'warn', timeoutInMilliseconds:120000};
+  const opts = {browserExecutable:o.chrome, chromiumOptions:{gl:'angle'}, logLevel:'warn', timeoutInMilliseconds:120000};
   const original = process.cwd();
-  let hooks, browser;
+  let hooks, browser, stopCamera;
+  let completed = false;
+  const camera = o.streamCamera ? await import('./match-camera.mjs') : null;
   try {
     process.chdir(o.project);
     if (o.mode === 'match') {
       const {installCapture} = await import('./capture.mjs');
       hooks = installCapture({rendererEntry, concurrency:o.workers, deduplicate:o.deduplicate});
       info.capture = hooks.stats;
-      if (!hooks.stats.active) console.warn('Using the stock renderer. ' + hooks.stats.reason);
+      if (!hooks.stats.active) console.warn((camera ? 'Using the project renderer for other clips. ' : 'Using the stock renderer. ') + hooks.stats.reason);
     }
     const begin = performance.now();
     // Wait for both startup tasks even on failure so a late browser cannot
     // escape cleanup if Webpack rejects the composition.
     const publicDir = join(o.project, 'public');
     const [build, launch] = await Promise.allSettled([
-      bundle({rootDir:o.project, entryPoint:o.entry, outDir:join(work,'bundle'), enableCaching:true,
+      bundle({...(camera ? {webpackOverride:camera.cameraWebpack} : {}),
+              rootDir:o.project, entryPoint:o.entry, outDir:join(work,'bundle'), enableCaching:true,
               ...(existsSync(publicDir) ? {publicDir, symlinkPublicDir:true} : {publicDir:null})}),
       openBrowser('chrome', opts)
     ]);
@@ -177,7 +210,16 @@ async function browserRender(o, work, dest, info) {
       info.gpu = {renderer:gpu.auxAttributes?.glRenderer, backend:gpu.auxAttributes?.glImplementationParts,
         compositing:gpu.featureStatus?.gpu_compositing, rasterization:gpu.featureStatus?.rasterization};
     } catch { /* Unsupported renderer. Leave hardware unspecified. */ }
+    if (camera) stopCamera = await camera.startCamera(o, browser, composition, rendererEntry, info);
     info.setupSeconds = seconds(begin);
+    // Retain medium's lookahead and prediction, but search only one reference.
+    // Remotion may also call this hook for a stream-copy or audio-only pass.
+    const ffmpegOverride = ({args}) => {
+      const i = args.findIndex((arg, index) => arg === 'libx264' && args[index - 1] === '-c:v');
+      if (i < 0) return args;
+      info.singleRef = true;
+      return [...args.slice(0,i + 1), '-x264-params', 'ref=1:rc-lookahead=40:weightp=2', ...args.slice(i + 1)];
+    };
     const startJob = performance.now();
     await renderMedia({...common, composition, outputLocation:dest, overwrite:false, codec:'h264',
       pixelFormat:'yuv420p', colorSpace:o.colorSpace, jpegQuality:80, imageFormat:'jpeg',
@@ -185,13 +227,21 @@ async function browserRender(o, work, dest, info) {
       ...(o.mode === 'match' && hooks?.stats.active ? {offthreadVideoThreads:2} : {}),
       ...(o.development ? {isProduction:false} : {}),
       ...(o.range ? {frameRange:o.range} : {}),
+      ...(o.singleRef ? {ffmpegOverride} : {}),
       ...(o.preset ? {x264Preset:o.preset} : {}),
       ...(o.crf !== undefined ? {crf:o.crf} : {}),
       ...(o.bitrate ? {videoBitrate:(o.bitrate / 1000) + 'K'} : {})});
+    if (o.singleRef && !info.singleRef) throw Error('Could not select a single H.264 reference frame');
     info.renderSeconds = seconds(startJob);
+    completed = true;
   } finally {
     try { await browser?.close({silent:true}); }
-    finally { process.chdir(original); await hooks?.restore(); }
+    finally {
+      process.chdir(original);
+      const cleanup = await Promise.allSettled([hooks?.restore(), stopCamera?.(completed)]);
+      const error = cleanup.find(result => result.status === 'rejected');
+      if (completed && error) throw error.reason;
+    }
   }
 }
 

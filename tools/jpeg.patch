@@ -1,0 +1,49 @@
+--- Encoder.swift
++++ Encoder.swift
+@@ -23,0 +24 @@
++	private var capture: JPEGCapture?
+@@ -39 +40 @@
+-	final class Pending { let done = DispatchSemaphore(value: 0); let pb: CVPixelBuffer; let i: Int; let keep: [CMSampleBuffer]
++	final class Pending { var jpeg: Data?; let done = DispatchSemaphore(value: 0); let pb: CVPixelBuffer; let i: Int; let keep: [CMSampleBuffer]
+@@ -52,0 +54 @@
++			let jpeg = JPEGCapture.executable
+@@ -54 +56 @@
+-				kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
++				kCVPixelBufferPixelFormatTypeKey as String: jpeg == nil ? kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange : kCVPixelFormatType_32BGRA,
+@@ -58,2 +60,7 @@
+-			guard CVPixelBufferPoolCreate(nil, nil, attrs as CFDictionary, &pool) == kCVReturnSuccess,
+-			      let m = movie_open(tmpVideo.path, Int32(width), Int32(height), Int32(fps), Int32(bps), Int32(encoderThreads)) else {
++			guard CVPixelBufferPoolCreate(nil, nil, attrs as CFDictionary, &pool) == kCVReturnSuccess else { throw RenderError("Cannot allocate the encoder pool") }
++			if let jpeg {
++				capture = try JPEGCapture(executable: jpeg, out: tmpVideo, fps: fps, bitrate: bps)
++				Session.encoder = self
++				return
++			}
++			guard let m = movie_open(tmpVideo.path, Int32(width), Int32(height), Int32(fps), Int32(bps), Int32(encoderThreads)) else {
+@@ -87 +94 @@
+-	func cancel() { if writer?.status == .writing { writer.cancelWriting() } }
++	func cancel() { capture?.cancel(); if writer?.status == .writing { writer.cancelWriting() } }
+@@ -103 +110,5 @@
+-		queue.async { do { let t = try ctx.startTask(toRender: img, to: dest); _ = try t.waitUntilCompleted() } catch { fail("render: \(error)") }; p.done.signal() }
++		let jpeg = capture != nil
++		queue.async { do { let t = try ctx.startTask(toRender: img, to: dest); _ = try t.waitUntilCompleted() } catch { fail("render: \(error)") }
++			if jpeg { p.jpeg = JPEGCapture.compress(pb) }
++			p.done.signal()
++		}
+@@ -112 +123 @@
+-		guard let pool else { return false }
++		guard capture == nil, let pool else { return false }
+@@ -138 +149 @@
+-		guard let previous = pending.last else { return false }
++		guard capture == nil, let previous = pending.last else { return false }
+@@ -151,0 +163,5 @@
++		if let capture {
++			guard let jpeg = p.jpeg else { fail("Missing JPEG at frame \(p.i)") }
++			capture.write(jpeg)
++			return
++		}
+@@ -173 +189,3 @@
+-		if let movie {
++		if let capture {
++			try capture.finish()
++		} else if let movie {

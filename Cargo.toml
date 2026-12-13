@@ -14,3 +14,7 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 [[bin]]
 name = "fastcut"
 path = "rust/fastcut.rs"
+
+[[bin]]
+name = "fm-camera"
+path = "rust/camera.rs"

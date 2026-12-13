@@ -1,0 +1,586 @@
+{
+  "machine": "Apple M4 Pro, 14 cores, 48 GiB, macOS 26.6",
+  "remotion": "4.0.532",
+  "chromium": "149.0.7790.0",
+  "gpu": "ANGLE Metal, compositing and rasterization enabled",
+  "timing": "Single fresh export of each original composition using six workers. Process start to exit with warm local dependencies. Timed with /usr/bin/time -p. No rendered picture cache. Comparisons ran separately.",
+  "video": "1080 × 1920 at 25 fps, H.264, BT.601. All variants copied the same finished audio for each composition.",
+  "quality": "Each FastMotion export passed against the fresh Remotion export in its group. Minimum mean SSIM 0.995, minimum individual frame SSIM 0.970, minimum PSNR 35 dB, zero timestamp drift. Decoded audio was identical.",
+  "settings": {
+    "remotion": "--mode remotion",
+    "match": "--mode match",
+    "stream": "--mode match --stream-camera CAMERA",
+    "preload": "--mode match --stream-camera CAMERA --prefetch-camera",
+    "match_fast": "--mode match --x264-preset fast --single-ref",
+    "stream_fast": "--mode match --stream-camera CAMERA --x264-preset fast --single-ref",
+    "preload_fast": "--mode match --stream-camera CAMERA --prefetch-camera --x264-preset fast --single-ref"
+  },
+  "summary": {
+    "remotion": {
+      "wall_seconds": 70.49,
+      "seconds_saved": 0.0,
+      "speedup": 1.0,
+      "cut_pct": 0.0,
+      "bytes": 204661653,
+      "extra_bytes_pct": 0.0
+    },
+    "match": {
+      "wall_seconds": 60.07,
+      "seconds_saved": 10.42,
+      "speedup": 1.1735,
+      "cut_pct": 14.78,
+      "bytes": 204808380,
+      "extra_bytes_pct": 0.07,
+      "lowest_average": 0.99781915,
+      "worst_frame_ssim": 0.985522
+    },
+    "stream": {
+      "wall_seconds": 53.26,
+      "seconds_saved": 17.23,
+      "speedup": 1.3235,
+      "cut_pct": 24.44,
+      "bytes": 204809764,
+      "extra_bytes_pct": 0.07,
+      "lowest_average": 0.99762556,
+      "worst_frame_ssim": 0.985522
+    },
+    "preload": {
+      "wall_seconds": 50.67,
+      "seconds_saved": 19.82,
+      "speedup": 1.3912,
+      "cut_pct": 28.12,
+      "bytes": 204922289,
+      "extra_bytes_pct": 0.13,
+      "lowest_average": 0.99781188,
+      "worst_frame_ssim": 0.985522
+    },
+    "match_fast": {
+      "wall_seconds": 51.4,
+      "seconds_saved": 19.09,
+      "speedup": 1.3714,
+      "cut_pct": 27.08,
+      "bytes": 215366794,
+      "extra_bytes_pct": 5.23,
+      "lowest_average": 0.99538731,
+      "worst_frame_ssim": 0.985025
+    },
+    "stream_fast": {
+      "wall_seconds": 48.22,
+      "seconds_saved": 22.27,
+      "speedup": 1.4618,
+      "cut_pct": 31.59,
+      "bytes": 215362538,
+      "extra_bytes_pct": 5.23,
+      "lowest_average": 0.99538729,
+      "worst_frame_ssim": 0.985025
+    },
+    "preload_fast": {
+      "wall_seconds": 45.26,
+      "seconds_saved": 25.23,
+      "speedup": 1.5574,
+      "cut_pct": 35.79,
+      "bytes": 215472500,
+      "extra_bytes_pct": 5.28,
+      "lowest_average": 0.99538639,
+      "worst_frame_ssim": 0.985025
+    }
+  },
+  "reels": [
+    {
+      "frames": 925,
+      "seconds": 37.0,
+      "crf": 16,
+      "exports": {
+        "remotion": {
+          "wall_seconds": 20.0,
+          "bytes": 46545447,
+          "setup": 0.7986,
+          "render": 18.9073,
+          "mux": 0.1367
+        },
+        "match": {
+          "wall_seconds": 18.74,
+          "bytes": 46549112,
+          "setup": 0.9485,
+          "render": 17.3875,
+          "mux": 0.1392,
+          "ssim": 0.99806325,
+          "worst": 0.99384,
+          "worst_frame": 379,
+          "psnr": 51.1278,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream": {
+          "wall_seconds": 16.79,
+          "bytes": 46548150,
+          "setup": 0.9706,
+          "render": 15.4519,
+          "mux": 0.1299,
+          "camera_frames": 568,
+          "ssim": 0.99762556,
+          "worst": 0.993828,
+          "worst_frame": 379,
+          "psnr": 50.5276,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload": {
+          "wall_seconds": 15.16,
+          "bytes": 46663451,
+          "setup": 0.8188,
+          "render": 14.1193,
+          "mux": 0.0563,
+          "camera_frames": 568,
+          "prefetch_matches": 544,
+          "ssim": 0.997943,
+          "worst": 0.99287,
+          "worst_frame": 379,
+          "psnr": 50.8755,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "match_fast": {
+          "wall_seconds": 16.31,
+          "bytes": 50256494,
+          "setup": 0.79,
+          "render": 15.2991,
+          "mux": 0.0549,
+          "ssim": 0.99608321,
+          "worst": 0.991587,
+          "worst_frame": 379,
+          "psnr": 48.0302,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream_fast": {
+          "wall_seconds": 15.64,
+          "bytes": 50249188,
+          "setup": 0.8432,
+          "render": 14.5703,
+          "mux": 0.0537,
+          "camera_frames": 568,
+          "ssim": 0.99607355,
+          "worst": 0.991581,
+          "worst_frame": 379,
+          "psnr": 48.0214,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload_fast": {
+          "wall_seconds": 15.15,
+          "bytes": 50363229,
+          "setup": 0.8536,
+          "render": 13.9598,
+          "mux": 0.1364,
+          "camera_frames": 568,
+          "prefetch_matches": 542,
+          "ssim": 0.99605173,
+          "worst": 0.991627,
+          "worst_frame": 379,
+          "psnr": 48.0223,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "frames": 1205,
+      "seconds": 48.2,
+      "crf": 14,
+      "exports": {
+        "remotion": {
+          "wall_seconds": 27.26,
+          "bytes": 82824085,
+          "setup": 0.7729,
+          "render": 26.0214,
+          "mux": 0.2392
+        },
+        "match": {
+          "wall_seconds": 23.01,
+          "bytes": 82969772,
+          "setup": 0.9374,
+          "render": 21.6031,
+          "mux": 0.2164,
+          "ssim": 0.99781915,
+          "worst": 0.985522,
+          "worst_frame": 430,
+          "psnr": 48.0353,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream": {
+          "wall_seconds": 19.46,
+          "bytes": 82971337,
+          "setup": 0.8175,
+          "render": 18.4045,
+          "mux": 0.0691,
+          "camera_frames": 1205,
+          "ssim": 0.99781088,
+          "worst": 0.985522,
+          "worst_frame": 430,
+          "psnr": 48.0306,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload": {
+          "wall_seconds": 19.14,
+          "bytes": 82970192,
+          "setup": 0.8275,
+          "render": 18.058,
+          "mux": 0.066,
+          "camera_frames": 1205,
+          "prefetch_matches": 1179,
+          "ssim": 0.99781188,
+          "worst": 0.985522,
+          "worst_frame": 430,
+          "psnr": 48.03,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "match_fast": {
+          "wall_seconds": 19.27,
+          "bytes": 86345888,
+          "setup": 0.7773,
+          "render": 18.2632,
+          "mux": 0.067,
+          "ssim": 0.99538731,
+          "worst": 0.985025,
+          "worst_frame": 430,
+          "psnr": 46.404,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream_fast": {
+          "wall_seconds": 18.25,
+          "bytes": 86346750,
+          "setup": 0.9656,
+          "render": 16.9748,
+          "mux": 0.0665,
+          "camera_frames": 1205,
+          "ssim": 0.99538729,
+          "worst": 0.985025,
+          "worst_frame": 430,
+          "psnr": 46.404,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload_fast": {
+          "wall_seconds": 15.82,
+          "bytes": 86343994,
+          "setup": 0.8497,
+          "render": 14.7131,
+          "mux": 0.0698,
+          "camera_frames": 1205,
+          "prefetch_matches": 1196,
+          "ssim": 0.99538639,
+          "worst": 0.985025,
+          "worst_frame": 430,
+          "psnr": 46.4039,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "frames": 940,
+      "seconds": 37.6,
+      "crf": 14,
+      "exports": {
+        "remotion": {
+          "wall_seconds": 23.23,
+          "bytes": 75292121,
+          "setup": 0.9183,
+          "render": 21.8692,
+          "mux": 0.1961
+        },
+        "match": {
+          "wall_seconds": 18.32,
+          "bytes": 75289496,
+          "setup": 0.7623,
+          "render": 17.3342,
+          "mux": 0.0664,
+          "ssim": 0.99951416,
+          "worst": 0.994471,
+          "worst_frame": 876,
+          "psnr": 59.942,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream": {
+          "wall_seconds": 17.01,
+          "bytes": 75290277,
+          "setup": 0.8159,
+          "render": 15.9564,
+          "mux": 0.0646,
+          "camera_frames": 940,
+          "ssim": 0.99938537,
+          "worst": 0.994487,
+          "worst_frame": 876,
+          "psnr": 58.8805,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload": {
+          "wall_seconds": 16.37,
+          "bytes": 75288646,
+          "setup": 0.8555,
+          "render": 15.2684,
+          "mux": 0.0673,
+          "camera_frames": 940,
+          "prefetch_matches": 918,
+          "ssim": 0.99945675,
+          "worst": 0.994458,
+          "worst_frame": 876,
+          "psnr": 59.473,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "match_fast": {
+          "wall_seconds": 15.82,
+          "bytes": 78764412,
+          "setup": 0.7542,
+          "render": 14.8364,
+          "mux": 0.0653,
+          "ssim": 0.9954894,
+          "worst": 0.992092,
+          "worst_frame": 732,
+          "psnr": 49.1947,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "stream_fast": {
+          "wall_seconds": 14.33,
+          "bytes": 78766600,
+          "setup": 0.7796,
+          "render": 13.3097,
+          "mux": 0.0646,
+          "camera_frames": 940,
+          "ssim": 0.99548152,
+          "worst": 0.992092,
+          "worst_frame": 732,
+          "psnr": 49.1879,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        },
+        "preload_fast": {
+          "wall_seconds": 14.29,
+          "bytes": 78765277,
+          "setup": 0.8632,
+          "render": 13.1604,
+          "mux": 0.0656,
+          "camera_frames": 940,
+          "prefetch_matches": 924,
+          "ssim": 0.9954815,
+          "worst": 0.992092,
+          "worst_frame": 732,
+          "psnr": 49.1883,
+          "pts_drift_us": 0,
+          "same_decoded_audio": true,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "worker_comparison": {
+    "method": "Second pass with fresh Remotion references at six workers. All four candidates per reel used streaming and preloading. Same quality thresholds and audio checks as the first pass. Sums use unrounded times.",
+    "summary": {
+      "remotion-6": {
+        "wall_seconds": 68.68576999998186,
+        "saved_pct": 0.0,
+        "speedup": 1.0,
+        "bytes": 204657456
+      },
+      "preload-6": {
+        "wall_seconds": 49.13712458399823,
+        "saved_pct": 28.46098313520951,
+        "speedup": 1.3978386114670973,
+        "bytes": 204809384,
+        "passed": true,
+        "lowest_mean_ssim": 0.99761533,
+        "worst_frame": 0.985522
+      },
+      "preload-fast-6": {
+        "wall_seconds": 43.327792251016945,
+        "saved_pct": 36.91882284929122,
+        "speedup": 1.5852589396213637,
+        "bytes": 215361525,
+        "passed": true,
+        "lowest_mean_ssim": 0.99538753,
+        "worst_frame": 0.985025
+      },
+      "preload-8": {
+        "wall_seconds": 48.691017500066664,
+        "saved_pct": 29.110472955199416,
+        "speedup": 1.4106456082970091,
+        "bytes": 204823434,
+        "passed": true,
+        "lowest_mean_ssim": 0.99748655,
+        "worst_frame": 0.985522
+      },
+      "preload-fast-8": {
+        "wall_seconds": 43.364828457997646,
+        "saved_pct": 36.86490162662645,
+        "speedup": 1.583905031851091,
+        "bytes": 215475306,
+        "passed": true,
+        "lowest_mean_ssim": 0.99538744,
+        "worst_frame": 0.985025
+      }
+    },
+    "reels": [
+      {
+        "frames": 925,
+        "results": {
+          "remotion-6": {
+            "wall_seconds": 20.17948275001254,
+            "bytes": 46548835
+          },
+          "preload-6": {
+            "wall_seconds": 15.04154429200571,
+            "bytes": 46550618,
+            "passed": true,
+            "ssim": 0.99761533,
+            "worst": 0.993509,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-6": {
+            "wall_seconds": 14.395086709002499,
+            "bytes": 50245558,
+            "passed": true,
+            "ssim": 0.99607315,
+            "worst": 0.991501,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-8": {
+            "wall_seconds": 14.874524042010307,
+            "bytes": 46561204,
+            "passed": true,
+            "ssim": 0.99748655,
+            "worst": 0.993349,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-8": {
+            "wall_seconds": 14.840234584000427,
+            "bytes": 50362516,
+            "passed": true,
+            "ssim": 0.99604939,
+            "worst": 0.991585,
+            "same_audio": true,
+            "pts_drift_us": 0
+          }
+        }
+      },
+      {
+        "frames": 1205,
+        "results": {
+          "remotion-6": {
+            "wall_seconds": 26.5718506249832,
+            "bytes": 82822756
+          },
+          "preload-6": {
+            "wall_seconds": 18.24970729200868,
+            "bytes": 82972674,
+            "passed": true,
+            "ssim": 0.99780821,
+            "worst": 0.985522,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-6": {
+            "wall_seconds": 15.296015959000215,
+            "bytes": 86350790,
+            "passed": true,
+            "ssim": 0.99538753,
+            "worst": 0.985025,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-8": {
+            "wall_seconds": 17.91230758302845,
+            "bytes": 82972196,
+            "passed": true,
+            "ssim": 0.99781507,
+            "worst": 0.985522,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-8": {
+            "wall_seconds": 15.219709458004218,
+            "bytes": 86348237,
+            "passed": true,
+            "ssim": 0.99538744,
+            "worst": 0.985025,
+            "same_audio": true,
+            "pts_drift_us": 0
+          }
+        }
+      },
+      {
+        "frames": 940,
+        "results": {
+          "remotion-6": {
+            "wall_seconds": 21.93443662498612,
+            "bytes": 75285865
+          },
+          "preload-6": {
+            "wall_seconds": 15.84587299998384,
+            "bytes": 75286092,
+            "passed": true,
+            "ssim": 0.99942626,
+            "worst": 0.994481,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-6": {
+            "wall_seconds": 13.636689583014231,
+            "bytes": 78765177,
+            "passed": true,
+            "ssim": 0.99548072,
+            "worst": 0.992092,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-8": {
+            "wall_seconds": 15.904185875027906,
+            "bytes": 75290034,
+            "passed": true,
+            "ssim": 0.99939994,
+            "worst": 0.994474,
+            "same_audio": true,
+            "pts_drift_us": 0
+          },
+          "preload-fast-8": {
+            "wall_seconds": 13.304884415993001,
+            "bytes": 78764553,
+            "passed": true,
+            "ssim": 0.99548115,
+            "worst": 0.992092,
+            "same_audio": true,
+            "pts_drift_us": 0
+          }
+        }
+      }
+    ]
+  }
+}

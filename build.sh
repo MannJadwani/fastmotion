@@ -34,6 +34,8 @@ patch -s -V none -F 0 .work/engine/Painter.swift < tools/video-color.patch
 (cd .work/engine && patch -s -V none -F 0 -p0 < ../../tools/effects.patch)
 patch -s -V none -F 0 .work/engine/Painter.swift < tools/sprites.patch
 patch -s -V none -F 0 .work/engine/Encoder.swift < tools/hold.patch
+patch -s -V none -F 0 .work/engine/Encoder.swift < tools/jpeg.patch
+patch -s -V none -F 0 .work/engine/Painter.swift < tools/video-timing.patch
 cp Sources/*.swift .work/engine/
 cargo build --locked --release
 swift build -j 5 -c release

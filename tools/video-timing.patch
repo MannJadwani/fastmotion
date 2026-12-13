@@ -1,0 +1,8 @@
+--- Painter.swift
++++ Painter.swift
+@@ -360 +360,4 @@
+-		let limit = t + min(0.25 / fps, 0.0015) // like Remotion: the last frame whose timestamp is <= t (tiny slack for timebase rounding)
++		// Round the request to a source tick. A fixed tolerance presents the
++		// following picture early when the source and composition rates differ.
++		let scale = Double(max(1, track.naturalTimeScale))
++		let limit = (t * scale).rounded() / scale
