@@ -1,0 +1,121 @@
+{
+  "device": "Apple M4 Pro",
+  "replay": {
+    "method": "One run per reel. The first Hybrid export records transparent graphics. Replay reuses those graphics and decodes and encodes the footage again. The Remotion measurements came from an earlier run with the same timing and finished audio. The prepared Hybrid compositions use x264 and differ from the automatic layer benchmark.",
+    "sizes": "1080 × 1920 at 25 fps",
+    "reels": [
+      {
+        "frames": 925,
+        "remotion_seconds": 19.7089,
+        "record_seconds": 21.298135333,
+        "replay_seconds": 5.280933958,
+        "replay_byte_identical": true,
+        "passed": true,
+        "mean_ssim": 0.99511895,
+        "lowest_ssim": 0.991623,
+        "max_drift_us": 0,
+        "decoded_audio_exact": true
+      },
+      {
+        "frames": 1205,
+        "remotion_seconds": 27.0339,
+        "record_seconds": 16.724719416,
+        "replay_seconds": 10.946226625000001,
+        "replay_byte_identical": true,
+        "passed": true,
+        "mean_ssim": 0.99545657,
+        "lowest_ssim": 0.985525,
+        "max_drift_us": 0,
+        "decoded_audio_exact": true
+      },
+      {
+        "frames": 940,
+        "remotion_seconds": 22.5578,
+        "record_seconds": 17.596133875,
+        "replay_seconds": 9.454060083999998,
+        "replay_byte_identical": true,
+        "passed": true,
+        "mean_ssim": 0.99559664,
+        "lowest_ssim": 0.992482,
+        "max_drift_us": 0,
+        "decoded_audio_exact": true
+      }
+    ],
+    "total_baseline_seconds": 69.3006,
+    "total_seconds": 25.681220666999998,
+    "speedup": 2.6984932257932073
+  },
+  "lessons": {
+    "method": "Separate Python timeline experiment. Wall time includes copying the finished audio. The original Python renderer reuses PNGs. The Rust version keeps frames in memory. All variants use x264 at CRF 16. One run per lesson and configuration.",
+    "sizes": "1920 × 1080 at 30 fps",
+    "runs": [
+      {
+        "frames": 7282,
+        "python_png_seconds": 19.504244916985044,
+        "medium": {
+          "workers": 4,
+          "threads": 6,
+          "preset": "medium",
+          "crf": 16,
+          "drawn": 1471,
+          "reused": 5811,
+          "seconds": 13.689714207983343,
+          "passed": true,
+          "mean_ssim": 1.0,
+          "lowest_ssim": 1.0,
+          "max_drift_us": 0,
+          "decoded_audio_exact": true
+        },
+        "ultrafast": {
+          "workers": 6,
+          "threads": 10,
+          "preset": "ultrafast",
+          "crf": 16,
+          "drawn": 1471,
+          "reused": 5811,
+          "seconds": 6.252292124991072,
+          "passed": true,
+          "mean_ssim": 0.99972157,
+          "lowest_ssim": 0.998161,
+          "max_drift_us": 0,
+          "decoded_audio_exact": true
+        }
+      },
+      {
+        "frames": 5057,
+        "python_png_seconds": 14.23284441701253,
+        "medium": {
+          "workers": 4,
+          "threads": 6,
+          "preset": "medium",
+          "crf": 16,
+          "drawn": 999,
+          "reused": 4058,
+          "seconds": 9.617407166020712,
+          "passed": true,
+          "mean_ssim": 0.99999952,
+          "lowest_ssim": 0.999872,
+          "max_drift_us": 0,
+          "decoded_audio_exact": true
+        },
+        "ultrafast": {
+          "workers": 6,
+          "threads": 10,
+          "preset": "ultrafast",
+          "crf": 16,
+          "drawn": 999,
+          "reused": 4058,
+          "seconds": 4.129025457979878,
+          "passed": true,
+          "mean_ssim": 0.99980972,
+          "lowest_ssim": 0.998609,
+          "max_drift_us": 0,
+          "decoded_audio_exact": true
+        }
+      }
+    ],
+    "total_baseline_seconds": 33.737089333997574,
+    "total_seconds": 10.38131758297095,
+    "speedup": 3.2497887733767423
+  }
+}
